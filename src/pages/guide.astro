@@ -1,0 +1,159 @@
+---
+import { getCollection, render } from 'astro:content';
+import BookOpen from '@lucide/astro/icons/book-open';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const rawEntries = await getCollection('guide');
+const chapters = await Promise.all(
+  rawEntries
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (entry) => {
+      const slug = entry.id.replace(/\.md$/, '');
+      const { Content } = await render(entry);
+      return {
+        slug,
+        data: entry.data,
+        Content,
+      };
+    })
+);
+
+const totalMinutes = chapters.reduce(
+  (sum, ch) => sum + ch.data.estimatedMinutes,
+  0
+);
+---
+
+<SiteLayout
+  title="Setup Guide — Wealth OS"
+  description="Five-chapter setup guide for deploying Wealth OS in Google Drive, Sheets, Docs, and Apps Script with zero subscriptions or external aggregators."
+  canonicalPath="/guide"
+>
+  <section class="border-b border-[var(--border-default)] py-14 sm:py-16">
+    <div class="mx-auto max-w-[1120px] px-4 sm:px-6">
+      <div class="max-w-3xl space-y-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <span
+            class="eyebrow-label inline-flex items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--surface-2)] px-3 py-1.5 text-[var(--emerald)]"
+          >
+            <BookOpen class="h-3.5 w-3.5" aria-hidden="true" />
+            SETUP GUIDE · {chapters.length} CHAPTERS · ~{totalMinutes} MIN READ
+          </span>
+          <span
+            class="eyebrow-label rounded-md border border-[var(--border-default)] bg-[var(--surface-1)] px-3 py-1.5 text-[var(--text-secondary)]"
+          >
+            US-focused framework · Free Google Core + Optional AI Automation
+          </span>
+        </div>
+
+        <h1
+          class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl"
+        >
+          Deploy Wealth OS in your own Google workspace.
+        </h1>
+        <p class="text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+          Work through each chapter in order. Every rule, directory name, and script
+          boundary is designed so you retain 100% control over your cash and data.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 lg:py-16">
+    <!-- Top anchor list below 64rem -->
+    <nav
+      aria-label="Guide chapters"
+      class="mb-10 rounded-xl border border-[var(--border-default)] bg-[var(--surface-1)] p-5 lg:hidden"
+    >
+      <p class="eyebrow-label mb-3 text-[var(--text-secondary)]">
+        TABLE OF CONTENTS
+      </p>
+      <ol class="space-y-1.5 text-sm">
+        {
+          chapters.map((ch) => (
+            <li>
+              <a
+                href={`#${ch.slug}`}
+                class="flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 py-2 text-[var(--text-primary)] no-underline hover:bg-[var(--surface-2)]"
+              >
+                <span>
+                  <span class="font-mono-tabular mr-2 text-xs text-[var(--emerald)]">
+                    0{ch.data.order}
+                  </span>
+                  {ch.data.title}
+                </span>
+                <span class="font-mono-tabular shrink-0 text-xs text-[var(--text-secondary)]">
+                  {ch.data.estimatedMinutes}m
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="lg:flex lg:items-start lg:gap-12">
+      <!-- Sticky 16rem left TOC at >= 64rem -->
+      <aside class="hidden lg:sticky lg:top-24 lg:block lg:w-[16rem] lg:shrink-0">
+        <nav
+          aria-label="Guide table of contents"
+          class="rounded-xl border border-[var(--border-default)] bg-[var(--surface-1)] p-5"
+        >
+          <p class="eyebrow-label mb-3 text-[var(--text-secondary)]">
+            CHAPTERS
+          </p>
+          <ol class="space-y-1">
+            {
+              chapters.map((ch) => (
+                <li>
+                  <a
+                    href={`#${ch.slug}`}
+                    class="flex min-h-[44px] items-start gap-2.5 rounded-lg px-2.5 py-2 text-sm leading-snug text-[var(--text-secondary)] no-underline transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
+                  >
+                    <span class="font-mono-tabular mt-0.5 shrink-0 text-xs text-[var(--emerald)]">
+                      0{ch.data.order}
+                    </span>
+                    <span>{ch.data.title}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </aside>
+
+      <!-- 68ch reading column -->
+      <div class="min-w-0 flex-1 space-y-12">
+        {
+          chapters.map(({ slug, data, Content }) => (
+            <article
+              id={slug}
+              class="precision-card min-w-0 w-full space-y-5 p-5 sm:p-7"
+            >
+              <header class="border-b border-[var(--border-default)] pb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="eyebrow-label text-[var(--emerald)]">
+                    CHAPTER 0{data.order}
+                  </span>
+                  <span class="font-mono-tabular text-xs text-[var(--text-secondary)]">
+                    ~{data.estimatedMinutes} min read
+                  </span>
+                </div>
+                <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                  {data.title}
+                </h2>
+                <p class="mt-2 text-sm text-[var(--text-secondary)]">
+                  {data.description}
+                </p>
+              </header>
+
+              <div class="guide-prose">
+                <Content />
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</SiteLayout>

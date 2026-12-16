@@ -1,0 +1,47 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import TriangleExclamationPoint from '@lucide/astro/icons/triangle-exclamation-point';
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+
+<SiteLayout
+  title="Page Not Found — Wealth OS"
+  description="The requested route does not exist on Wealth OS."
+  canonicalPath="/404"
+  noindex={true}
+>
+  <section class="py-24 sm:py-32">
+    <div class="mx-auto max-w-[1120px] px-4 sm:px-6">
+      <div class="precision-card max-w-xl space-y-5">
+        <div class="inline-flex items-center gap-2">
+          <TriangleExclamationPoint
+            class="h-4 w-4 text-[var(--amber)]"
+            aria-hidden="true"
+          />
+          <span class="eyebrow-label text-[var(--amber)]">
+            404 · ROUTE NOT FOUND
+          </span>
+        </div>
+
+        <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+          That page is not in this ledger.
+        </h1>
+
+        <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+          The URL you requested does not match a published route. Return to the
+          system overview, inspect the architecture, or open the setup guide.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="/" class="btn-primary">
+            <span>Return Home</span>
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href="/guide" class="btn-secondary">
+            <span>Open Setup Guide</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,77 @@
+---
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+
+const faqs = [
+  {
+    question: "Isn't Google Sheets fragile for real money tracking?",
+    answer:
+      'Sheets and Apps Script can break with concurrent edits, formula drift, or Google outages. Wealth OS treats the sheets as the single source of truth with versioned templates, nightly frozen snapshots, and explicit rebuild instructions so a corrupted file is recoverable in minutes rather than catastrophic.',
+  },
+  {
+    question: 'Why feed my finance rules and cash-flow logic to an AI?',
+    answer:
+      'You control what the AI ever sees; the system is designed so sensitive account numbers and logins stay offline or in alias form. The AI only receives the rules and sanitized structure you deliberately share, never live bank credentials or aggregator feeds.',
+  },
+  {
+    question: 'Why not just use YNAB, Monarch, or a local Excel file?',
+    answer:
+      'Those tools optimize for convenience and auto-import; Wealth OS optimizes for zero recurring cost, total data ownership, and a rigid cash-only + push-only ACH discipline that most commercial apps quietly undermine. If the constraints feel heavy, a simpler tool is the better choice.',
+  },
+  {
+    question: 'Is this overkill for normal people who just want to budget?',
+    answer:
+      'Yes. Most people do not need a multi-document operating system with privacy aliases and bank-bonus pipelines. Wealth OS is deliberately scoped for people already chasing bank bonuses, high-yield parking, and strict cash-flow control who are willing to maintain the system themselves.',
+  },
+  {
+    question:
+      "Push-only ACH and cash-only sound extreme. Isn't that just friction for friction's sake?",
+    answer:
+      'The friction is the feature. By forbidding pull authorizations and credit-card float, the system removes entire classes of surprise withdrawals and overdraft risk. Users who value convenience over that control should not adopt it.',
+  },
+  {
+    question: 'Alias-only privacy is theater. Google still has the data.',
+    answer:
+      'Correct. Alias naming reduces casual leakage and makes screenshots safer, but it does not protect against a compromised Google account or legal process. The real privacy win is refusing to give any third-party finance aggregator permanent access to your full bank credentials and transaction history.',
+  },
+];
+---
+
+<section id="faq" aria-labelledby="faq-heading" class="py-16 sm:py-20">
+  <div class="mx-auto max-w-[1120px] px-4 sm:px-6">
+    <div class="mb-8 max-w-2xl space-y-3">
+      <p class="eyebrow-label text-[var(--emerald)]">SKEPTIC CHECKLIST</p>
+      <h2
+        id="faq-heading"
+        class="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl"
+      >
+        Direct answers to hard objections.
+      </h2>
+      <p class="text-[var(--text-secondary)]">
+        Wealth OS makes deliberate trade-offs. Read these before deciding whether to
+        adopt it.
+      </p>
+    </div>
+
+    <div class="space-y-3">
+      {
+        faqs.map((item, idx) => (
+          <details
+            class="precision-accordion precision-card p-0"
+            open={idx === 0}
+          >
+            <summary class="flex min-h-[56px] items-center justify-between gap-4 px-6 py-5 text-left font-medium text-[var(--text-primary)]">
+              <span class="text-base">{item.question}</span>
+              <ChevronDown
+                class="accordion-chevron h-5 w-5 shrink-0 text-[var(--text-secondary)]"
+                aria-hidden="true"
+              />
+            </summary>
+            <div class="border-t border-[var(--border-default)] px-6 py-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {item.answer}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
