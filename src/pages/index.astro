@@ -1,236 +1,66 @@
 ---
-import ArrowRight from '@lucide/astro/icons/arrow-right';
-import BookOpen from '@lucide/astro/icons/book-open';
-import Layers from '@lucide/astro/icons/layers';
-import Lock from '@lucide/astro/icons/lock';
-import ShieldCheck from '@lucide/astro/icons/shield-check';
-import Terminal from '@lucide/astro/icons/terminal';
-import SiteLayout from '../layouts/SiteLayout.astro';
-import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
-import AchLoop from '../components/AchLoop.astro';
-import BonusCalculator from '../components/BonusCalculator.astro';
-import ComparisonMatrix from '../components/ComparisonMatrix.astro';
+import BonusStudio from '../components/BonusStudio.astro';
 import Faq from '../components/Faq.astro';
-
-const pillars = [
-  {
-    number: '1. Google-Native Ownership',
-    icon: Layers,
-    body: "Your ledger is a Google Sheet. Your rules live in a Google Doc. Your receipts sit in your Drive. Nothing is locked in a vendor's database, so you can export, edit, or walk away in one click.",
-  },
-  {
-    number: '2. Deterministic Automation',
-    icon: Terminal,
-    body: 'Apps Script runs the same checks every morning: due dates, bonus deadlines, balance thresholds. The same inputs always produce the same outputs. AI helps you plan, but it never moves a number on its own.',
-  },
-  {
-    number: '3. Cash-Only Safety',
-    icon: ShieldCheck,
-    body: "No credit-card float, ever. Money moves by push-only ACH from your own accounts, and accounts appear to AI as aliases like HUB-CMA-01, never as real numbers. If a step can't be done safely, the system says so and stops.",
-  },
-];
-
-const stages = [
-  {
-    code: '01',
-    name: 'Record',
-    detail: 'One row, one fact in master ledger',
-    tag: 'SHEETS',
-    tone: 'emerald',
-  },
-  {
-    code: '02',
-    name: 'Check',
-    detail: 'Morning Apps Script scans due dates & flags amber',
-    tag: 'APPS SCRIPT',
-    tone: 'amber',
-  },
-  {
-    code: '03',
-    name: 'Decide',
-    detail: 'Review alias-only flags with AI; you approve or reject',
-    tag: 'HUMAN GATE',
-    tone: 'emerald',
-  },
-  {
-    code: '04',
-    name: 'Archive',
-    detail: 'Receipts filed to Drive and linked to ledger rows',
-    tag: 'DRIVE VAULT',
-    tone: 'emerald',
-  },
-];
+import HeroOrbitStage from '../components/HeroOrbitStage.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 
 <SiteLayout
-  title="Wealth OS — Free Cash-Only Finance System"
-  description="DIY personal finance OS on Google Sheets. Cash-only mandate, push ACH only, alias privacy, bank-bonus tracking. Free templates, no accounts, no tracking."
+  title="ClearBonus — Watch your bank bonus deadlines with Google"
+  description="Banks pay $200 to $500 to welcome new customers. Let Gemini—inside your Google account—organize offer rules, a tracker, and Calendar reminders."
   canonicalPath="/"
+  enableAurora={true}
 >
-  <!-- 1. Hero -->
-  <section class="border-b border-[var(--border-default)] py-16 sm:py-24">
-    <div class="mx-auto max-w-[1120px] px-4 sm:px-6">
-      <div class="max-w-3xl space-y-6">
-        <div class="inline-flex items-center gap-2.5">
-          <span
-            class="h-2 w-2 rounded-full bg-[var(--emerald)]"
-            aria-hidden="true"
-          ></span>
-          <p class="eyebrow-label text-[var(--text-secondary)]">
-            FREE · OPEN · GOOGLE-NATIVE
-          </p>
-        </div>
-
-        <h1
-          class="text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.1]"
-        >
-          Your money, run like a system you own.
-        </h1>
-
-        <p
-          class="max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)] sm:text-xl"
-        >
-          Wealth OS is a personal finance and bank-bonus tracker built entirely on
-          Google Sheets, Docs, and Apps Script. No subscription. No data broker.
-          Every number traces back to a row you can read.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3 pt-2">
-          <a href="/guide" class="btn-primary">
-            <BookOpen class="h-4 w-4" aria-hidden="true" />
-            <span>Read the Setup Guide</span>
-          </a>
-          <a href="/architecture" class="btn-secondary">
-            <span>Explore the Architecture</span>
-            <ArrowRight class="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
-
-        <div
-          class="flex items-center gap-2.5 border-t border-[var(--border-default)] pt-6"
-        >
-          <Lock class="h-4 w-4 shrink-0 text-[var(--emerald)]" aria-hidden="true" />
-          <p class="font-mono-tabular text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-            0 subscriptions · 0 credit-card float · 0 raw account numbers shared with AI
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Three Core Pillars -->
-  <section aria-labelledby="pillars-heading" class="py-16 sm:py-20">
-    <div class="mx-auto max-w-[1120px] px-4 sm:px-6">
-      <div class="mb-10 max-w-2xl space-y-3">
-        <p class="eyebrow-label text-[var(--emerald)]">CORE INVARIANTS</p>
-        <h2
-          id="pillars-heading"
-          class="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl"
-        >
-          Built around ownership, determinism, and hard guardrails.
-        </h2>
-      </div>
-
-      <div class="grid gap-5 md:grid-cols-3">
-        {
-          pillars.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <article class="precision-card flex flex-col">
-                <div class="mb-5 flex items-center justify-between">
-                  <span class="rounded-md border border-[var(--border-default)] bg-[var(--surface-2)] p-2.5 text-[var(--emerald)]">
-                    <Icon class="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span
-                    class="h-2 w-2 rounded-full bg-[var(--emerald)]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <h3 class="text-lg font-semibold text-[var(--text-primary)]">
-                  {pillar.number}
-                </h3>
-                <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {pillar.body}
-                </p>
-              </article>
-            );
-          })
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. How It Works (4-stage horizontal stepper) -->
+  <!-- SCREEN 1: #hero — Beginner-First Hook + Two-Zone Orbit Stage -->
   <section
-    aria-labelledby="how-it-works-heading"
-    class="border-y border-[var(--border-default)] bg-[var(--surface-1)]/40 py-16 sm:py-20"
+    id="hero"
+    aria-labelledby="hero-heading"
+    class="relative pt-32 pb-10 min-[440px]:pt-24 lg:min-h-[100svh] lg:flex lg:items-center lg:pt-20 lg:pb-8"
   >
-    <div class="mx-auto max-w-[1120px] px-4 sm:px-6">
-      <div class="mb-10 max-w-2xl space-y-3">
-        <p class="eyebrow-label text-[var(--emerald)]">DAILY OPERATING LOOP</p>
-        <h2
-          id="how-it-works-heading"
-          class="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl"
-        >
-          How Wealth OS runs in four deterministic stages.
-        </h2>
-      </div>
+    <div class="mx-auto w-full max-w-[1320px] px-4 sm:px-6">
+      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+        <!-- Left 5 Columns (Crystal-clear for first-time visitors, guarded by contrast scrim) -->
+        <div class="hero-headline-scrim lg:col-span-5">
+          <p class="mb-5 inline-flex items-center rounded-full border border-white/18 bg-[#0C111D]/85 px-4 py-1.5 text-[1rem] font-medium text-[var(--ink-2)]">
+            A plain-English guide for friends &amp; family
+          </p>
 
-      <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          stages.map((stage) => {
-            const isAmber = stage.tone === 'amber';
-            return (
-              <li class="precision-card flex flex-col justify-between">
-                <div>
-                  <div class="mb-4 flex items-center justify-between gap-2">
-                    <span
-                      class:list={[
-                        'font-mono-tabular text-sm font-semibold',
-                        isAmber ? 'text-[var(--amber)]' : 'text-[var(--emerald)]',
-                      ]}
-                    >
-                      {stage.code}
-                    </span>
-                    <span class="eyebrow-label rounded border border-[var(--border-default)] bg-[var(--surface-2)] px-2 py-0.5 text-[var(--text-secondary)]">
-                      {stage.tag}
-                    </span>
-                  </div>
-                  <h3 class="text-lg font-semibold text-[var(--text-primary)]">
-                    {stage.name}
-                  </h3>
-                  <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {stage.detail}
-                  </p>
-                </div>
-              </li>
-            );
-          })
-        }
-      </ol>
+          <h1 id="hero-heading" class="hero-h1">
+            Banks pay <span class="hero-gradient-cash whitespace-nowrap">$200 to $500</span> to welcome new customers.
+          </h1>
+
+          <p
+            data-hero-sub
+            class="mt-5 max-w-[31rem] text-[1.1875rem] leading-[1.52] text-[#D0D7E8]"
+          >
+            Most people skip it because tracking rules and deadlines feels like homework. Gemini—inside the Google account you already have—can read the rules, organize a tracker, and remind you on Calendar.
+          </p>
+
+          <div data-hero-actions class="mt-7 flex flex-wrap items-center gap-3.5">
+            <a href="#studio" class="btn-primary-pill magnetic-cta">
+              See what an offer pays
+            </a>
+            <a href="/guide" class="btn-glass-pill">
+              Read the 4-step guide &rarr;
+            </a>
+          </div>
+
+          <p class="mt-5 text-[1rem] leading-[1.45] text-[#9AA6C0]">
+            Uses Google tools you already own &middot; For US adults 18+ with Gemini History on &middot; Bonus rules vary.
+          </p>
+        </div>
+
+        <!-- Right 7 Columns: Unclipped Two-Zone Interactive Orbit Stage -->
+        <div class="lg:col-span-7">
+          <HeroOrbitStage />
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 4. Architecture Preview -->
-  <ArchitectureDiagram />
+  <!-- SCREEN 2: #studio — 3-Step Light Ribbon + Bonus Studio -->
+  <BonusStudio />
 
-  <!-- 5. Interactive Island 1 — Push-Only ACH Loop -->
-  <div class="border-t border-[var(--border-default)]">
-    <AchLoop />
-  </div>
-
-  <!-- 6. Interactive Island 2 — Bank Bonus Effective APY Calculator -->
-  <div class="border-t border-[var(--border-default)]">
-    <BonusCalculator />
-  </div>
-
-  <!-- 7. Comparison Matrix -->
-  <div class="border-t border-[var(--border-default)]">
-    <ComparisonMatrix />
-  </div>
-
-  <!-- 8. Honest FAQ -->
-  <div class="border-t border-[var(--border-default)]">
-    <Faq />
-  </div>
+  <!-- SCREEN 3: #answers — Unified 2x2 FAQ Frame -->
+  <Faq />
 </SiteLayout>

@@ -1,0 +1,687 @@
+---
+import GoogleIcons from './GoogleIcons.astro';
+
+const apps = [
+  { key: 'gmail' as const, label: 'Gmail', posCls: 'md:left-[8%] md:top-[30px]', depth: 60 },
+  { key: 'calendar' as const, label: 'Calendar', posCls: 'md:left-1/2 md:-translate-x-1/2 md:top-[2px]', depth: -50 },
+  { key: 'drive' as const, label: 'Drive', posCls: 'md:right-[8%] md:top-[30px]', depth: 45 },
+  { key: 'sheets' as const, label: 'Sheets', posCls: 'md:left-[12%] md:top-[240px]', depth: -30 },
+  { key: 'docs' as const, label: 'Docs', posCls: 'md:right-[12%] md:top-[240px]', depth: 30 },
+];
+
+const modes = [
+  {
+    key: 'find',
+    label: 'Find',
+    question: 'Which emails mention my new account bonus?',
+    litApps: ['gmail'],
+    answer: '1 welcome email. Deposit needed by Jan 15.',
+    badgeIcon: 'gmail' as const,
+    badgeText: 'Gmail',
+    badgeBorder: 'border-[#EA4335]/45 bg-[#EA4335]/12',
+  },
+  {
+    key: 'track',
+    label: 'Track',
+    question: 'Put the rules in a simple sheet.',
+    litApps: ['gmail', 'drive', 'sheets', 'docs'],
+    answer: 'Three rows: deposit, deadline, bonus date.',
+    badgeIcon: 'sheets' as const,
+    badgeText: 'Sheets · Docs · Drive · Gmail',
+    badgeBorder: 'border-[#34A853]/45 bg-[#34A853]/12',
+  },
+  {
+    key: 'remind',
+    label: 'Remind',
+    question: 'Remind me one week before the deadline.',
+    litApps: ['calendar'],
+    answer: 'Ready to add: Jan 8, check your deposit.',
+    badgeIcon: 'calendar' as const,
+    badgeText: 'Calendar',
+    badgeBorder: 'border-[#4285F4]/45 bg-[#4285F4]/12',
+  },
+] as const;
+---
+
+<div class="mx-auto w-full max-w-[720px]" data-orbit-scene>
+  <!-- ZONE 1: 3D Orbital Arena (Fixed 390px on desktop; >= 38px clean breathing room below lowest tiles) -->
+  <div
+    class="relative w-full md:h-[390px]"
+    style="perspective: 1400px;"
+  >
+    <!-- Soft prism art blended behind core -->
+    <img
+      src="/art/gemini-prism.png"
+      alt=""
+      width="960"
+      height="720"
+      class="pointer-events-none absolute left-1/2 top-[52%] -z-10 hidden w-[74%] -translate-x-1/2 -translate-y-1/2 opacity-40 mix-blend-screen md:block"
+      loading="eager"
+      decoding="async"
+      aria-hidden="true"
+    />
+
+    <!-- Spatial Stage (Orbit Layer) -->
+    <div
+      class="relative w-full md:h-[390px]"
+      data-orbit-tilt-target
+    >
+      <!-- Single SVG Beam Layer recalculated via ResizeObserver -->
+      <svg
+        class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        data-orbit-svg
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="beam-grad-lit" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4285F4" />
+            <stop offset="55%" stop-color="#9B72CB" />
+            <stop offset="100%" stop-color="#5BE59A" />
+          </linearGradient>
+        </defs>
+        {
+          apps.map((app) => (
+            <g data-beam-group={app.key}>
+              <!-- Base 1px line at 14% white -->
+              <path
+                data-beam-base={app.key}
+                d=""
+                fill="none"
+                stroke="rgba(255,255,255,0.14)"
+                stroke-width="1"
+                stroke-linecap="round"
+              />
+              <!-- Lit 2px gradient draw-on stroke -->
+              <path
+                data-beam-lit={app.key}
+                d=""
+                fill="none"
+                stroke="url(#beam-grad-lit)"
+                stroke-width="2"
+                stroke-linecap="round"
+                opacity={app.key === 'gmail' ? '1' : '0.1'}
+              />
+              <!-- Soft luminous packet trail -->
+              <path
+                data-beam-packet-glow={app.key}
+                d=""
+                fill="none"
+                stroke="#8AB4F8"
+                stroke-width="5.5"
+                stroke-linecap="round"
+                stroke-dasharray="44 1000"
+                opacity="0"
+              />
+              <!-- Crisp 40px moving white light packet -->
+              <path
+                data-beam-packet={app.key}
+                d=""
+                fill="none"
+                stroke="#FFFFFF"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-dasharray="40 1000"
+                opacity="0"
+              />
+            </g>
+          ))
+        }
+      </svg>
+
+      <!-- Five App Tiles (Mobile: 3+2 cluster above Core; Desktop: Symmetric unclipped arc around Core) -->
+      <div class="relative z-10 grid grid-cols-6 gap-3 justify-items-center md:block md:h-full">
+        {
+          apps.map((app, i) => {
+            const mobileSpanCls =
+              i === 0
+                ? 'col-span-2 col-start-1'
+                : i === 1
+                  ? 'col-span-2 col-start-3'
+                  : i === 2
+                    ? 'col-span-2 col-start-5'
+                    : i === 3
+                      ? 'col-span-2 col-start-2'
+                      : 'col-span-2 col-start-4';
+            return (
+              <div
+                data-orbit-tile={app.key}
+                data-depth={app.depth}
+                data-active={app.key === 'gmail' ? 'true' : 'false'}
+                class:list={[
+                  'glass tilt-spotlight flex h-[100px] w-[100px] sm:h-[110px] sm:w-[110px] flex-col items-center justify-center gap-2 p-2.5 transition-opacity duration-200',
+                  mobileSpanCls,
+                  'md:absolute',
+                  app.posCls,
+                ]}
+                style={`opacity: ${app.key === 'gmail' ? '1' : '0.88'};`}
+              >
+                <span class="orbit-tile-halo" aria-hidden="true"></span>
+                <span class="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-[#0C111D]/90 border border-white/10">
+                  <GoogleIcons name={app.key} size={26} />
+                </span>
+                <span class="text-[1rem] font-medium text-[var(--ink)] leading-none">
+                  {app.label}
+                </span>
+              </div>
+            );
+          })
+        }
+
+        <!-- Central Gemini Core (124x124 desktop / 112x112 mobile) -->
+        <div
+          data-orbit-core
+          class="col-span-6 mt-4 flex flex-col items-center justify-center md:mt-0 md:absolute md:left-1/2 md:top-[144px] md:-translate-x-1/2"
+        >
+          <div
+            class="relative flex h-[112px] w-[112px] md:h-[124px] md:w-[124px] flex-col items-center justify-center gap-1.5 rounded-[28px] border border-white/20 bg-[#0C111D] shadow-[0_0_52px_-6px_rgba(66,133,244,0.45),0_0_32px_-8px_rgba(155,114,203,0.4)]"
+          >
+            <GoogleIcons name="gemini" size={42} />
+            <span class="text-[1rem] font-semibold text-[var(--ink)]">Gemini</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZONE 2: Docked Controls & Answer Card cleanly separated below orbit (ZERO overlap) -->
+  <div class="relative z-20 mx-auto mt-6 md:mt-3 w-full max-w-[480px]">
+    <!-- Three Prompt Pills with GSAP Flip highlight -->
+    <div
+      role="tablist"
+      aria-label="Choose a Gemini prompt demo"
+      class="relative mx-auto mb-3 grid w-fit grid-cols-3 rounded-full border border-white/15 bg-[#0C111D] p-1"
+    >
+      <div data-flip-highlight class="prompt-tab-highlight" style="grid-column: 1;"></div>
+      {
+        modes.map((m, idx) => (
+          <button
+            id={`prompt-tab-${m.key}`}
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`prompt-panel-${m.key}`}
+            tabindex={idx === 0 ? 0 : -1}
+            data-prompt-tab={idx}
+            style={`grid-column: ${idx + 1}; grid-row: 1;`}
+            class="prompt-tab"
+          >
+            {m.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- Fixed-Height .slab Answer Panel with colored app badge -->
+    <div class="slab px-5 py-4 min-h-[188px] flex flex-col justify-between" data-orbit-answer-card>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+        <span class="text-[1rem] font-semibold text-[var(--ink-2)]">Example</span>
+
+        <!-- Colored app badge matching the active mode -->
+        <div class="flex items-center">
+          {
+            modes.map((m, idx) => (
+              <span
+                data-mode-badge={idx}
+                hidden={idx !== 0}
+                class={`inline-flex items-center gap-2 rounded-full border px-3 py-0.5 text-[1rem] font-medium text-[var(--ink)] ${m.badgeBorder}`}
+              >
+                <GoogleIcons name={m.badgeIcon} size={16} />
+                <span>{m.badgeText}</span>
+              </span>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="my-3 space-y-2" aria-live="polite">
+        {
+          modes.map((m, idx) => (
+            <div
+              id={`prompt-panel-${m.key}`}
+              role="tabpanel"
+              aria-labelledby={`prompt-tab-${m.key}`}
+              tabindex="0"
+              data-prompt-panel={idx}
+              hidden={idx !== 0}
+            >
+              <p
+                data-answer-line
+                class="text-[1.125rem] font-medium leading-[1.4] text-[var(--ink-2)]"
+              >
+                &ldquo;{m.question}&rdquo;
+              </p>
+              <p
+                data-answer-line
+                class="mt-1.5 text-[1.125rem] font-semibold leading-[1.4] text-[var(--ink)]"
+              >
+                {m.answer}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+
+      <p class="border-t border-white/10 pt-2 text-[1rem] text-[var(--ink-2)]">
+        Check the date on the bank’s own offer page.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+  import { Flip } from 'gsap/Flip';
+
+  gsap.registerPlugin(Flip);
+
+  let cleanupOrbit: (() => void) | null = null;
+
+  function mountOrbitScene() {
+    if (cleanupOrbit) {
+      cleanupOrbit();
+      cleanupOrbit = null;
+    }
+
+    const scene = document.querySelector<HTMLElement>('[data-orbit-scene]');
+    if (!scene) return;
+
+    const ac = new AbortController();
+    const tiltTarget = scene.querySelector<HTMLElement>('[data-orbit-tilt-target]');
+    const svgEl = scene.querySelector<SVGSVGElement>('[data-orbit-svg]');
+    const coreEl = scene.querySelector<HTMLElement>('[data-orbit-core] > div');
+    const tileEls = Array.from(scene.querySelectorAll<HTMLElement>('[data-orbit-tile]'));
+    const tabBtns = Array.from(scene.querySelectorAll<HTMLButtonElement>('[data-prompt-tab]'));
+    const panels = Array.from(scene.querySelectorAll<HTMLElement>('[data-prompt-panel]'));
+    const badges = Array.from(scene.querySelectorAll<HTMLElement>('[data-mode-badge]'));
+    const flipHighlight = scene.querySelector<HTMLElement>('[data-flip-highlight]');
+
+    const modesData = [
+      { label: 'Find', lit: ['gmail'] },
+      { label: 'Track', lit: ['gmail', 'drive', 'sheets', 'docs'] },
+      { label: 'Remind', lit: ['calendar'] },
+    ];
+
+    const mm = gsap.matchMedia();
+
+    function computeBeams() {
+      if (!svgEl || !tiltTarget || !coreEl) return;
+      const rootRect = tiltTarget.getBoundingClientRect();
+      const coreRect = coreEl.getBoundingClientRect();
+      if (!rootRect.width || !coreRect.width) return;
+
+      const cx = coreRect.left - rootRect.left + coreRect.width / 2;
+      const cy = coreRect.top - rootRect.top + coreRect.height / 2;
+      const isDesktop = window.innerWidth >= 768;
+
+      svgEl.setAttribute('viewBox', `0 0 ${rootRect.width} ${rootRect.height}`);
+
+      tileEls.forEach((tile) => {
+        const key = tile.dataset.orbitTile;
+        if (!key) return;
+        const r = tile.getBoundingClientRect();
+        const tx = r.left - rootRect.left + r.width / 2;
+        const ty = r.top - rootRect.top + r.height / 2;
+
+        let d: string;
+        if (isDesktop) {
+          const mx = (tx + cx) * 0.5;
+          const my = (ty + cy) * 0.5;
+          const dx = cx - tx;
+          const dy = cy - ty;
+          const c1x = mx - dy * 0.14;
+          const c1y = my + dx * 0.08;
+          const c2x = mx + dx * 0.08;
+          const c2y = cy - dy * 0.25;
+          d = `M ${tx.toFixed(1)} ${ty.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${cx.toFixed(1)} ${cy.toFixed(1)}`;
+        } else {
+          d = `M ${tx.toFixed(1)} ${ty.toFixed(1)} L ${cx.toFixed(1)} ${cy.toFixed(1)}`;
+        }
+
+        const basePath = svgEl.querySelector<SVGPathElement>(`[data-beam-base="${key}"]`);
+        const litPath = svgEl.querySelector<SVGPathElement>(`[data-beam-lit="${key}"]`);
+        const pktGlowPath = svgEl.querySelector<SVGPathElement>(`[data-beam-packet-glow="${key}"]`);
+        const pktPath = svgEl.querySelector<SVGPathElement>(`[data-beam-packet="${key}"]`);
+
+        basePath?.setAttribute('d', d);
+        litPath?.setAttribute('d', d);
+        pktGlowPath?.setAttribute('d', d);
+        pktPath?.setAttribute('d', d);
+
+        if (litPath) {
+          const len = litPath.getTotalLength();
+          litPath.style.strokeDasharray = `${len}`;
+          litPath.dataset.pathLen = String(len);
+        }
+        if (pktPath && litPath) {
+          const len = Number(litPath.dataset.pathLen || 240);
+          pktPath.style.strokeDasharray = `40 ${Math.ceil(len + 60)}`;
+          pktPath.dataset.pathLen = String(len);
+        }
+        if (pktGlowPath && litPath) {
+          const len = Number(litPath.dataset.pathLen || 240);
+          pktGlowPath.style.strokeDasharray = `44 ${Math.ceil(len + 60)}`;
+        }
+      });
+    }
+
+    computeBeams();
+    const ro = new ResizeObserver(() => computeBeams());
+    if (tiltTarget) ro.observe(tiltTarget);
+
+    let activeTl: gsap.core.Timeline | null = null;
+
+    function activateMode(nextIdx: number, { animate = true, moveFocus = false } = {}) {
+      const mode = modesData[nextIdx];
+
+      if (flipHighlight) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (animate && !reduced) {
+          const state = Flip.getState(flipHighlight);
+          flipHighlight.style.gridColumn = String(nextIdx + 1);
+          Flip.from(state, { duration: 0.28, ease: 'power2.out' });
+        } else {
+          flipHighlight.style.gridColumn = String(nextIdx + 1);
+        }
+      }
+
+      tabBtns.forEach((btn, i) => {
+        const selected = i === nextIdx;
+        btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+        btn.setAttribute('tabindex', selected ? '0' : '-1');
+      });
+
+      if (moveFocus) tabBtns[nextIdx]?.focus();
+
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== nextIdx;
+      });
+      badges.forEach((b, i) => {
+        b.hidden = i !== nextIdx;
+      });
+
+      const activePanel = panels[nextIdx];
+      const answerLines = activePanel
+        ? Array.from(activePanel.querySelectorAll<HTMLElement>('[data-answer-line]'))
+        : [];
+
+      if (activeTl) activeTl.kill();
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!animate || reduced) {
+        tileEls.forEach((tile) => {
+          const key = tile.dataset.orbitTile || '';
+          const lit = mode.lit.includes(key);
+          tile.dataset.active = lit ? 'true' : 'false';
+          tile.style.opacity = lit ? '1' : '0.48';
+          const litBeam = svgEl?.querySelector<SVGPathElement>(`[data-beam-lit="${key}"]`);
+          const pkt = svgEl?.querySelector<SVGPathElement>(`[data-beam-packet="${key}"]`);
+          const pktGlow = svgEl?.querySelector<SVGPathElement>(`[data-beam-packet-glow="${key}"]`);
+          if (litBeam) {
+            litBeam.setAttribute('opacity', lit ? '1' : '0.1');
+            litBeam.style.strokeDashoffset = '0';
+          }
+          if (pkt) pkt.setAttribute('opacity', '0');
+          if (pktGlow) pktGlow.setAttribute('opacity', '0');
+        });
+        answerLines.forEach((line) => {
+          line.style.opacity = '1';
+          line.style.transform = 'none';
+        });
+        return;
+      }
+
+      activeTl = gsap.timeline();
+
+      let packetDelay = 0;
+      tileEls.forEach((tile) => {
+        const key = tile.dataset.orbitTile || '';
+        const lit = mode.lit.includes(key);
+        tile.dataset.active = lit ? 'true' : 'false';
+        const litBeam = svgEl?.querySelector<SVGPathElement>(`[data-beam-lit="${key}"]`);
+        const pkt = svgEl?.querySelector<SVGPathElement>(`[data-beam-packet="${key}"]`);
+        const pktGlow = svgEl?.querySelector<SVGPathElement>(`[data-beam-packet-glow="${key}"]`);
+        const len = Number(litBeam?.dataset.pathLen || 240);
+
+        gsap.to(tile, { opacity: lit ? 1 : 0.48, duration: 0.25, overwrite: 'auto' });
+
+        if (!lit) {
+          if (litBeam) {
+            gsap.to(litBeam, { attr: { opacity: 0.1 }, duration: 0.25, overwrite: 'auto' });
+          }
+          if (pkt) gsap.set(pkt, { attr: { opacity: 0 } });
+          if (pktGlow) gsap.set(pktGlow, { attr: { opacity: 0 } });
+        } else {
+          if (litBeam) {
+            activeTl!.fromTo(
+              litBeam,
+              { attr: { opacity: 1 }, strokeDashoffset: len },
+              { strokeDashoffset: 0, duration: 0.44, ease: 'power2.out' },
+              packetDelay
+            );
+          }
+          if (pktGlow) {
+            activeTl!.fromTo(
+              pktGlow,
+              { attr: { opacity: 0.65 }, strokeDashoffset: len + 44 },
+              {
+                strokeDashoffset: -44,
+                duration: 0.52,
+                ease: 'power2.inOut',
+                onComplete: () => pktGlow.setAttribute('opacity', '0'),
+              },
+              packetDelay
+            );
+          }
+          if (pkt) {
+            activeTl!.fromTo(
+              pkt,
+              { attr: { opacity: 1 }, strokeDashoffset: len + 40 },
+              {
+                strokeDashoffset: -40,
+                duration: 0.52,
+                ease: 'power2.inOut',
+                onComplete: () => pkt.setAttribute('opacity', '0'),
+              },
+              packetDelay
+            );
+          }
+          packetDelay += 0.11;
+        }
+      });
+
+      if (coreEl) {
+        activeTl.fromTo(
+          coreEl,
+          { scale: 1 },
+          { scale: 1.07, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out' },
+          Math.max(0.18, packetDelay - 0.08)
+        );
+      }
+
+      if (answerLines.length > 0) {
+        activeTl.fromTo(
+          answerLines,
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.38, stagger: 0.14, ease: 'power2.out' },
+          Math.min(0.32, packetDelay + 0.05)
+        );
+      }
+    }
+
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => activateMode(idx, { animate: true, moveFocus: false }), {
+        signal: ac.signal,
+      });
+      btn.addEventListener(
+        'keydown',
+        (e) => {
+          let next = -1;
+          if (e.key === 'ArrowRight') next = (idx + 1) % tabBtns.length;
+          else if (e.key === 'ArrowLeft') next = (idx - 1 + tabBtns.length) % tabBtns.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabBtns.length - 1;
+          if (next >= 0) {
+            e.preventDefault();
+            activateMode(next, { animate: true, moveFocus: true });
+          }
+        },
+        { signal: ac.signal }
+      );
+    });
+
+    mm.add(
+      {
+        motion: '(prefers-reduced-motion: no-preference)',
+        reduced: '(prefers-reduced-motion: reduce)',
+        fineDesktop: '(pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)',
+      },
+      (context) => {
+        const { motion, reduced, fineDesktop } = context.conditions!;
+        const isDesktop = window.innerWidth >= 768;
+
+        tileEls.forEach((tile) => {
+          const z = Number(tile.dataset.depth || 0);
+          if (isDesktop && !reduced) {
+            const s = 1 + z / 760;
+            tile.dataset.baseZ = String(z);
+            tile.style.transform = `translateZ(${z}px) scale(${s.toFixed(3)})`;
+          } else {
+            tile.style.transform = '';
+          }
+        });
+
+        if (reduced) {
+          activateMode(0, { animate: false });
+          return;
+        }
+
+        if (motion) {
+          const heroEl = document.getElementById('hero');
+          const heroHead = heroEl?.querySelector<HTMLElement>('#hero-heading');
+          const heroSub = heroEl?.querySelector<HTMLElement>('[data-hero-sub]');
+          const heroActions = heroEl?.querySelector<HTMLElement>('[data-hero-actions]');
+          const answerCard = scene.querySelector<HTMLElement>('[data-orbit-answer-card]');
+
+          const intro = gsap.timeline({
+            onComplete: () => {
+              activateMode(0, { animate: true });
+            },
+          });
+
+          if (heroHead) {
+            intro.from(heroHead, { y: 22, opacity: 0, duration: 0.65, ease: 'expo.out' });
+          }
+          if (heroSub || heroActions) {
+            intro.from(
+              [heroSub, heroActions].filter(Boolean),
+              { y: 16, opacity: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out' },
+              0.2
+            );
+          }
+          if (coreEl) {
+            intro.from(coreEl, { scale: 0.86, opacity: 0, duration: 0.5, ease: 'back.out(1.4)' }, 0.16);
+          }
+          if (tileEls.length) {
+            intro.from(tileEls, { scale: 0.76, opacity: 0, duration: 0.5, stagger: 0.06, ease: 'power3.out' }, 0.28);
+          }
+          if (answerCard) {
+            intro.from(answerCard, { y: 16, opacity: 0, duration: 0.5, ease: 'power3.out' }, 0.65);
+          }
+        }
+
+        if (fineDesktop && tiltTarget) {
+          const rotXTo = gsap.quickTo(tiltTarget, 'rotationX', { duration: 0.8, ease: 'power3.out' });
+          const rotYTo = gsap.quickTo(tiltTarget, 'rotationY', { duration: 0.8, ease: 'power3.out' });
+
+          const tileShifts = tileEls.map((t) => {
+            const z = Number(t.dataset.depth || 0);
+            return {
+              el: t,
+              factorX: (z / 60) * 10,
+              factorY: (z / 60) * 7,
+              xTo: gsap.quickTo(t, 'x', { duration: 0.8, ease: 'power3.out' }),
+              yTo: gsap.quickTo(t, 'y', { duration: 0.8, ease: 'power3.out' }),
+              rXTo: gsap.quickTo(t, 'rotationX', { duration: 0.35, ease: 'power2.out' }),
+              rYTo: gsap.quickTo(t, 'rotationY', { duration: 0.35, ease: 'power2.out' }),
+            };
+          });
+
+          scene.addEventListener(
+            'pointermove',
+            (e) => {
+              const r = scene.getBoundingClientRect();
+              if (!r.width || !r.height) return;
+              const nx = (e.clientX - r.left) / r.width - 0.5;
+              const ny = (e.clientY - r.top) / r.height - 0.5;
+
+              rotXTo(Math.max(-3.5, Math.min(3.5, -ny * 7)));
+              rotYTo(Math.max(-4.5, Math.min(4.5, nx * 9)));
+
+              tileShifts.forEach((item) => {
+                item.xTo(nx * item.factorX);
+                item.yTo(ny * item.factorY);
+              });
+            },
+            { passive: true, signal: ac.signal }
+          );
+
+          scene.addEventListener(
+            'pointerleave',
+            () => {
+              rotXTo(0);
+              rotYTo(0);
+              tileShifts.forEach((item) => {
+                item.xTo(0);
+                item.yTo(0);
+              });
+            },
+            { passive: true, signal: ac.signal }
+          );
+
+          tileShifts.forEach((item) => {
+            item.el.addEventListener(
+              'pointermove',
+              (e) => {
+                const tr = item.el.getBoundingClientRect();
+                const lx = e.clientX - tr.left;
+                const ly = e.clientY - tr.top;
+                item.el.style.setProperty('--spot-x', `${lx}px`);
+                item.el.style.setProperty('--spot-y', `${ly}px`);
+                item.el.style.setProperty('--spot-alpha', '1');
+                const tx = (lx / tr.width - 0.5) * 10;
+                const ty = -(ly / tr.height - 0.5) * 10;
+                item.rXTo(Math.max(-5, Math.min(5, ty)));
+                item.rYTo(Math.max(-5, Math.min(5, tx)));
+              },
+              { passive: true, signal: ac.signal }
+            );
+            item.el.addEventListener(
+              'pointerleave',
+              () => {
+                item.el.style.setProperty('--spot-alpha', '0');
+                item.rXTo(0);
+                item.rYTo(0);
+              },
+              { passive: true, signal: ac.signal }
+            );
+          });
+        }
+      }
+    );
+
+    cleanupOrbit = () => {
+      if (activeTl) activeTl.kill();
+      ro.disconnect();
+      mm.revert();
+      ac.abort();
+    };
+  }
+
+  document.addEventListener('astro:page-load', mountOrbitScene);
+  document.addEventListener('astro:before-swap', () => {
+    if (cleanupOrbit) {
+      cleanupOrbit();
+      cleanupOrbit = null;
+    }
+  });
+</script>

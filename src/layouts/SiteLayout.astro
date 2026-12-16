@@ -1,4 +1,6 @@
 ---
+import { ClientRouter } from 'astro:transitions';
+import GeminiAuroraCanvas from '../components/GeminiAuroraCanvas.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -6,6 +8,7 @@ interface Props {
   description: string;
   canonicalPath?: string;
   noindex?: boolean;
+  enableAurora?: boolean;
 }
 
 const {
@@ -13,6 +16,7 @@ const {
   description,
   canonicalPath = Astro.url.pathname,
   noindex = false,
+  enableAurora = false,
 } = Astro.props;
 
 const normalizedPath =
@@ -23,14 +27,8 @@ const normalizedPath =
 const siteOrigin = Astro.site ?? new URL('http://localhost:4321');
 const canonicalUrl = new URL(normalizedPath, siteOrigin).toString();
 const ogImageUrl = new URL('/wealth-os-og.png', siteOrigin).toString();
-
-const currentPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
-
-const navLinks = [
-  { href: '/', label: 'Home' },
-  { href: '/architecture', label: 'Architecture' },
-  { href: '/guide', label: 'Guide' },
-];
+const currentPath =
+  Astro.url.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
 ---
 
 <!doctype html>
@@ -43,10 +41,18 @@ const navLinks = [
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#0B0D10" />
+    <meta name="theme-color" content="#05070D" />
+
+    <!-- Google's real open-source fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600&family=Google+Sans+Flex:opsz,wdth,wght@8..144,75..125,400..700&family=Google+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Wealth OS" />
+    <meta property="og:site_name" content="ClearBonus" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -55,128 +61,175 @@ const navLinks = [
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Wealth OS — Free, Google-native personal finance and bank-bonus operating system"
+      content="ClearBonus — Banks pay $200 to $500 to welcome new customers."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+
+    <ClientRouter />
   </head>
   <body>
+    {enableAurora && <GeminiAuroraCanvas />}
+
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <header
-      class="sticky top-0 z-40 border-b border-[var(--border-default)] bg-[var(--surface-1)]"
+      transition:name="site-header"
+      class="fixed top-0 inset-x-0 z-40 min-h-[64px] border-b border-white/10 bg-[#05070D]/78 backdrop-blur-xl"
     >
-      <div
-        class="mx-auto flex max-w-[1120px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6"
-      >
+      <div class="mx-auto flex min-h-[64px] max-w-[1320px] flex-wrap items-center justify-between gap-x-4 gap-y-0 px-4 py-1 min-[440px]:flex-nowrap min-[440px]:py-0 sm:px-6">
         <a
           href="/"
-          class="inline-flex min-h-[56px] shrink-0 items-center gap-2 text-[var(--text-primary)] no-underline sm:gap-3"
+          class="inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap text-[1.375rem] font-bold tracking-[-0.02em] text-[var(--ink)] no-underline hover:text-white"
+          style="font-family: var(--font-display);"
         >
-          <span
-            class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-default)] bg-[var(--bg)] sm:h-8 sm:w-8"
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 26 26"
+            fill="none"
+            class="shrink-0"
             aria-hidden="true"
           >
-            <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
-              <rect
-                x="5"
-                y="5"
-                width="22"
-                height="22"
-                rx="3"
-                stroke="#34D399"
-                stroke-width="2"
-              />
-              <path
-                d="M10 11.5H22M10 16H18M10 20.5H15"
-                stroke="#E8EBF0"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-              <circle cx="21" cy="20.5" r="2" fill="#34D399" />
-            </svg>
-          </span>
-          <span class="whitespace-nowrap text-sm font-semibold tracking-tight text-[var(--text-primary)] sm:text-base">
-            Wealth OS
-          </span>
-          <span
-            class="eyebrow-label hidden rounded border border-[var(--border-default)] bg-[var(--surface-2)] px-2 py-0.5 text-[var(--emerald)] sm:inline-block"
-          >
-            GOOGLE-NATIVE
-          </span>
+            <defs>
+              <linearGradient id="cb-brand-prism" x1="2" y1="2" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4285F4" />
+                <stop offset="52%" stop-color="#9B72CB" />
+                <stop offset="100%" stop-color="#5BE59A" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M13 1.2L16.1 9.9L24.8 13L16.1 16.1L13 24.8L9.9 16.1L1.2 13L9.9 9.9Z"
+              fill="url(#cb-brand-prism)"
+            />
+            <path
+              d="M13 4.8L14.8 11.2L21.2 13L14.8 14.8L13 21.2L11.2 14.8L4.8 13L11.2 11.2Z"
+              fill="#FFFFFF"
+              fill-opacity="0.28"
+            />
+          </svg>
+          <span>ClearBonus</span>
         </a>
 
-        <nav aria-label="Primary navigation" class="flex items-center gap-0.5 sm:gap-2">
-          {
-            navLinks.map((link) => {
-              const isActive = currentPath === link.href;
-              return (
-                <a
-                  href={link.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  class:list={[
-                    'inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-xs font-medium no-underline transition-colors sm:px-3.5 sm:text-sm',
-                    isActive
-                      ? 'border border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--text-primary)]'
-                      : 'border border-transparent text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]',
-                  ]}
-                >
-                  {link.label}
-                </a>
-              );
-            })
-          }
+        <nav aria-label="Primary navigation" class="flex shrink-0 items-center gap-5 sm:gap-6 text-[1rem] font-medium whitespace-nowrap">
+          <a
+            href={currentPath === '/' ? '#studio' : '/#studio'}
+            class="inline-flex min-h-[48px] items-center text-[var(--ink-2)] no-underline hover:text-white"
+          >
+            How it works
+          </a>
+          <a
+            href="/guide"
+            aria-current={currentPath === '/guide' ? 'page' : undefined}
+            class:list={[
+              'inline-flex min-h-[48px] items-center no-underline transition-colors',
+              currentPath === '/guide' ? 'font-semibold text-white underline underline-offset-4' : 'text-[var(--ink-2)] hover:text-white',
+            ]}
+          >
+            4-Step Guide
+          </a>
         </nav>
       </div>
     </header>
 
-    <main id="main-content" class="flex-1">
+    <main id="main-content" class="flex-1" transition:animate="fade">
       <slot />
     </main>
 
-    <footer
-      class="mt-20 border-t border-[var(--border-default)] bg-[var(--surface-1)] py-10"
-    >
-      <div class="mx-auto max-w-[1120px] px-4 sm:px-6">
-        <div
-          class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between"
-        >
-          <div class="max-w-2xl space-y-3">
-            <div class="flex items-center gap-2">
-              <span
-                class="h-2 w-2 rounded-full bg-[var(--emerald)]"
-                aria-hidden="true"
-              ></span>
-              <span class="eyebrow-label text-[var(--text-secondary)]">
-                OPEN EDUCATIONAL FRAMEWORK
-              </span>
-            </div>
-            <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
-              Wealth OS is an educational, open framework. It is not financial, tax, or
-              legal advice, and it does not sell or recommend any financial product. Bank
-              offers and terms change often, so confirm details with the institution. You
-              are responsible for your own decisions and accounts. — No ads · No affiliate
-              links · No tracking
-            </p>
-          </div>
-
-          <nav aria-label="Footer navigation" class="flex flex-wrap gap-2">
-            {
-              navLinks.map((link) => (
-                <a
-                  href={link.href}
-                  class="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--border-default)] bg-[var(--bg)] px-3.5 text-sm text-[var(--text-secondary)] no-underline hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                >
-                  {link.label}
-                </a>
-              ))
-            }
-          </nav>
-        </div>
+    <footer class="border-t border-white/12 bg-[#05070D] py-7">
+      <div class="mx-auto max-w-[1140px] space-y-2.5 px-4 sm:px-6">
+        <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[1rem] font-medium text-[var(--ink)]">
+          <a href="/" class="no-underline hover:underline">ClearBonus</a>
+          <span aria-hidden="true" class="text-[var(--ink-2)]">·</span>
+          <a href="/guide" class="no-underline hover:underline">4-Step Guide</a>
+          <span aria-hidden="true" class="text-[var(--ink-2)]">·</span>
+          <a
+            href="https://www.doctorofcredit.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="no-underline hover:underline"
+          >
+            Doctor of Credit
+          </a>
+          <span aria-hidden="true" class="text-[var(--ink-2)]">·</span>
+          <a href="/#privacy-faq" class="no-underline hover:underline">Privacy</a>
+        </nav>
+        <p class="text-[1rem] leading-[1.5] text-[var(--ink-2)]">
+          Personal, non-commercial guide. Not financial or tax advice. Not affiliated with Google or Doctor of Credit. Google, Gemini, Gmail, Sheets, Docs, Drive, and Calendar are trademarks of Google LLC.
+        </p>
       </div>
     </footer>
+
+    <script>
+      import gsap from 'gsap';
+
+      let cleanupMagnetic: (() => void) | null = null;
+
+      function mountMagneticCtas() {
+        if (cleanupMagnetic) {
+          cleanupMagnetic();
+          cleanupMagnetic = null;
+        }
+
+        const mm = gsap.matchMedia();
+        const ac = new AbortController();
+
+        mm.add(
+          '(pointer: fine) and (prefers-reduced-motion: no-preference)',
+          () => {
+            const buttons = Array.from(document.querySelectorAll<HTMLElement>('.magnetic-cta'));
+            buttons.forEach((btn) => {
+              const xTo = gsap.quickTo(btn, 'x', { duration: 0.35, ease: 'power3.out' });
+              const yTo = gsap.quickTo(btn, 'y', { duration: 0.35, ease: 'power3.out' });
+
+              const onWindowMove = (e: PointerEvent) => {
+                const r = btn.getBoundingClientRect();
+                const cx = r.left + r.width / 2;
+                const cy = r.top + r.height / 2;
+                const dx = e.clientX - cx;
+                const dy = e.clientY - cy;
+                const halfW = r.width / 2;
+                const halfH = r.height / 2;
+                const nearX = Math.max(0, Math.abs(dx) - halfW);
+                const nearY = Math.max(0, Math.abs(dy) - halfH);
+                const dist = Math.hypot(nearX, nearY);
+
+                if (dist <= 80) {
+                  const mx = Math.max(-8, Math.min(8, (dx / (halfW + 80)) * 12));
+                  const my = Math.max(-8, Math.min(8, (dy / (halfH + 80)) * 12));
+                  xTo(mx);
+                  yTo(my);
+                } else {
+                  gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.45)', overwrite: 'auto' });
+                }
+              };
+
+              window.addEventListener('pointermove', onWindowMove, { passive: true, signal: ac.signal });
+              btn.addEventListener(
+                'blur',
+                () => gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.45)', overwrite: 'auto' }),
+                { signal: ac.signal }
+              );
+            });
+          }
+        );
+
+        cleanupMagnetic = () => {
+          mm.revert();
+          ac.abort();
+        };
+      }
+
+      document.addEventListener('astro:page-load', mountMagneticCtas);
+      document.addEventListener('astro:before-swap', () => {
+        if (cleanupMagnetic) {
+          cleanupMagnetic();
+          cleanupMagnetic = null;
+        }
+      });
+    </script>
   </body>
 </html>

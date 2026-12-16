@@ -1,0 +1,945 @@
+---
+import { calculateBonusStudio } from '../lib/bonusYield';
+
+const d = calculateBonusStudio({
+  bonus: '300',
+  cash: '5000',
+  days: '90',
+  apy: '4.0',
+  monthlyFee: '0',
+});
+
+if (!d.ok) {
+  throw new Error('Default Bonus Studio fixture invalid');
+}
+
+const maxBarScale = Math.max(d.netDollars, d.savingsDollars, 1);
+const bonusBarRatio = Math.max(0, Math.min(1, d.netDollars / maxBarScale));
+const savingsBarRatio = Math.max(0, Math.min(1, d.savingsDollars / maxBarScale));
+const initialDigits = String(Math.abs(d.extraDollars)).split('');
+
+const presets = [
+  { id: 'starter', label: 'Starter: $200', bonus: '200', cash: '1000', days: '60', fee: '0', active: false },
+  { id: 'common', label: 'Common: $300', bonus: '300', cash: '5000', days: '90', fee: '0', active: true },
+  { id: 'higher', label: 'Higher: $500', bonus: '500', cash: '10000', days: '90', fee: '0', active: false },
+] as const;
+---
+
+<section
+  id="studio"
+  aria-labelledby="studio-heading"
+  class="py-12 lg:min-h-[100svh] lg:flex lg:items-center lg:py-14"
+>
+  <div class="mx-auto w-full max-w-[1140px] px-4 sm:px-6" data-studio-root>
+    <div>
+      <p class="text-[1rem] font-semibold uppercase tracking-[0.08em] text-[#93C5FD]">
+        How it works
+      </p>
+      <h2 id="studio-heading" class="mt-2 text-white">
+        Simple rules. Real cash. No guesswork.
+      </h2>
+      <p class="mt-3 max-w-[44rem] text-[1.1875rem] leading-[1.52] text-[#D0D7E8]">
+        Just like a phone carrier offers a welcome perk, banks pay cash when you open an account and meet a few clear rules.
+      </p>
+    </div>
+
+    <!-- Luminous 3-Step Beam Ribbon flowing straight into Calculator .slab -->
+    <div class="relative mt-7 mb-0 pb-3">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-8 relative z-10">
+        <div class="flex items-start gap-3">
+          <span
+            data-step-dot="0"
+            class="mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full bg-[#4285F4] ring-4 ring-[#4285F4]/25 transition-all"
+            aria-hidden="true"
+          ></span>
+          <p class="text-[1.125rem] leading-[1.45] text-[var(--ink-2)]">
+            <span class="tabular-money font-semibold text-[#93C5FD]">01</span>{' '}
+            Pick an offer on{' '}
+            <a
+              href="https://www.doctorofcredit.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-[var(--ink)]"
+            >
+              Doctor of Credit
+            </a>
+          </p>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <span
+            data-step-dot="1"
+            class="mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full bg-[#9B72CB] ring-4 ring-[#9B72CB]/25 transition-all"
+            aria-hidden="true"
+          ></span>
+          <p class="text-[1.125rem] leading-[1.45] text-[var(--ink-2)]">
+            <span class="tabular-money font-semibold text-[#C4A7F2]">02</span>{' '}
+            Let Gemini list the rules &amp; dates
+          </p>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <span
+            data-step-dot="2"
+            class="mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full bg-[#5BE59A] ring-4 ring-[#5BE59A]/25 transition-all"
+            aria-hidden="true"
+          ></span>
+          <p class="text-[1.125rem] leading-[1.45] text-[var(--ink-2)]">
+            <span class="tabular-money font-semibold text-[#5BE59A]">03</span>{' '}
+            Collect the cash &amp; move on
+          </p>
+        </div>
+      </div>
+
+      <!-- Continuous horizontal SVG beam flowing cleanly into top edge of Calculator slab -->
+      <svg
+        viewBox="0 0 1140 44"
+        preserveAspectRatio="none"
+        class="pointer-events-none mt-2 hidden h-9 w-full overflow-visible md:block"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="studio-ribbon-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4285F4" />
+            <stop offset="50%" stop-color="#9B72CB" />
+            <stop offset="100%" stop-color="#5BE59A" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 8 10 L 1080 10 Q 1106 10 1106 30 L 1106 44"
+          fill="none"
+          stroke="rgba(255,255,255,0.14)"
+          stroke-width="2"
+        />
+        <path
+          data-studio-ribbon-beam
+          d="M 8 10 L 1080 10 Q 1106 10 1106 30 L 1106 44"
+          fill="none"
+          stroke="url(#studio-ribbon-grad)"
+          stroke-width="2"
+        />
+      </svg>
+    </div>
+
+    <!-- Calculator .slab (split 46% / 54% by single internal hairline, completely opaque --slab interior) -->
+    <div
+      class="slab grid grid-cols-1 lg:grid-cols-[46fr_54fr] overflow-hidden"
+      data-bonus-studio
+    >
+      <!-- Left (46%): 3 1-tap Presets + 4 Paired Slider+Number Rows + Fee + Direct Deposit Checkbox -->
+      <div class="bg-[var(--slab)] p-6 sm:p-7 space-y-3.5">
+        <!-- Quick 1-Tap Example Presets -->
+        <div role="group" aria-label="Try an example offer" class="flex flex-wrap gap-2 pb-1">
+          {
+            presets.map((p) => (
+              <button
+                type="button"
+                class="studio-preset-pill"
+                data-studio-preset={p.id}
+                data-preset-bonus={p.bonus}
+                data-preset-cash={p.cash}
+                data-preset-days={p.days}
+                data-preset-fee={p.fee}
+                data-active={p.active ? 'true' : 'false'}
+              >
+                {p.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- 1. Bonus offered -->
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <label for="studio-bonus" class="text-[1rem] font-medium text-[var(--ink)]">
+              Bonus offered ($)
+            </label>
+            <input
+              id="studio-bonus"
+              type="text"
+              inputmode="decimal"
+              value="300"
+              class="studio-input w-[112px]"
+              data-studio-input="bonus"
+            />
+          </div>
+          <input
+            type="range"
+            aria-label="Bonus offered slider"
+            min="50"
+            max="900"
+            step="25"
+            value="300"
+            class="studio-slider"
+            style="--pct: 29.4%;"
+            data-studio-slider="bonus"
+          />
+        </div>
+
+        <!-- 2. Cash you would park -->
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <label for="studio-cash" class="text-[1rem] font-medium text-[var(--ink)]">
+              Cash you would park ($)
+            </label>
+            <input
+              id="studio-cash"
+              type="text"
+              inputmode="decimal"
+              value="5000"
+              class="studio-input w-[112px]"
+              data-studio-input="cash"
+            />
+          </div>
+          <input
+            type="range"
+            aria-label="Cash you would park slider"
+            min="500"
+            max="25000"
+            step="500"
+            value="5000"
+            class="studio-slider"
+            style="--pct: 18.4%;"
+            data-studio-slider="cash"
+          />
+        </div>
+
+        <!-- 3. Days it must stay -->
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <label for="studio-days" class="text-[1rem] font-medium text-[var(--ink)]">
+              Days it must stay
+            </label>
+            <input
+              id="studio-days"
+              type="text"
+              inputmode="numeric"
+              value="90"
+              class="studio-input w-[112px]"
+              data-studio-input="days"
+            />
+          </div>
+          <input
+            type="range"
+            aria-label="Days it must stay slider"
+            min="30"
+            max="180"
+            step="15"
+            value="90"
+            class="studio-slider"
+            style="--pct: 40%;"
+            data-studio-slider="days"
+          />
+        </div>
+
+        <!-- 4. Your savings rate now -->
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <label for="studio-apy" class="text-[1rem] font-medium text-[var(--ink)]">
+              Your savings rate now (%)
+            </label>
+            <input
+              id="studio-apy"
+              type="text"
+              inputmode="decimal"
+              value="4.0"
+              class="studio-input w-[112px]"
+              data-studio-input="apy"
+            />
+          </div>
+          <input
+            type="range"
+            aria-label="Your savings rate slider"
+            min="0"
+            max="6"
+            step="0.1"
+            value="4.0"
+            class="studio-slider"
+            style="--pct: 66.7%;"
+            data-studio-slider="apy"
+          />
+        </div>
+
+        <!-- Bottom Row: Monthly fees + 48px Direct Deposit Checkbox -->
+        <div class="space-y-3 border-t border-white/10 pt-3">
+          <div class="flex items-center justify-between gap-3">
+            <label for="studio-fee" class="text-[1rem] font-medium text-[var(--ink)]">
+              Monthly fees ($)
+            </label>
+            <input
+              id="studio-fee"
+              type="text"
+              inputmode="decimal"
+              value="0"
+              class="studio-input w-[112px]"
+              data-studio-input="fee"
+            />
+          </div>
+
+          <label class="flex min-h-[48px] cursor-pointer items-center gap-3 text-[1rem] leading-[1.4] text-[var(--ink-2)]">
+            <input
+              type="checkbox"
+              class="h-5 w-5 shrink-0 accent-[#4285F4] rounded"
+              data-studio-dd-check
+            />
+            <span>This offer needs direct deposit from work or benefits.</span>
+          </label>
+
+          <p
+            class="hidden rounded-xl border border-[#D96570]/45 bg-[#D96570]/12 px-3.5 py-2 text-[1rem] font-medium text-[#F5F7FF]"
+            data-studio-dd-warning
+          >
+            Spare savings alone may not qualify.
+          </p>
+
+          <p
+            class="hidden rounded-xl border border-[#D96570]/55 bg-[#D96570]/15 px-3.5 py-2 text-[1rem] font-medium text-[#FAD2CF]"
+            role="alert"
+            data-studio-error
+          ></p>
+        </div>
+      </div>
+
+      <!-- Right (54%, The Visual Jewel, decluttered & dramatic) -->
+      <div
+        class="tilt-spotlight relative flex flex-col justify-between overflow-hidden border-t border-white/12 bg-[var(--slab)] p-6 sm:p-8 lg:border-l lg:border-t-0"
+        data-studio-jewel
+      >
+        <!-- Subtle masked emerald glow softly behind top payout readout -->
+        <div
+          class="pointer-events-none -z-0 absolute -top-12 -left-10 h-64 w-96 rounded-full transition-opacity duration-300"
+          style="background: radial-gradient(circle, rgba(91, 229, 154, 0.10) 0%, transparent 70%);"
+          data-studio-emerald-glow
+          aria-hidden="true"
+        ></div>
+
+        <div class="relative z-10">
+          <p class="text-[1rem] font-medium text-[var(--ink-2)]">
+            Extra cash vs. regular savings
+          </p>
+
+          <!-- Giant Rolling Odometer + Emerald Yearly Rate Badge -->
+          <div class="mt-3 flex flex-wrap items-center gap-4">
+            <p
+              class="odometer-figure text-[var(--money)]"
+              aria-hidden="true"
+              data-studio-odo-wrap
+            >
+              <span data-odo-sign></span><span>$</span><span data-odo-digits class="inline-flex items-baseline">
+                {
+                  initialDigits.map((digit) => (
+                    <span class="odo-slot">
+                      <span
+                        class="odo-strip"
+                        style={`transform: translateY(-${Number(digit) * 10}%);`}
+                      >
+                        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                          <span>{n}</span>
+                        ))}
+                      </span>
+                    </span>
+                  ))
+                }
+              </span>
+            </p>
+            <span
+              class="inline-flex items-center rounded-full border border-[#5BE59A]/40 bg-[#5BE59A]/12 px-3.5 py-1 text-[1rem] font-semibold text-[#5BE59A] tabular-money"
+              data-studio-rate-badge
+            >
+              {d.yearlyRateFormatted} yearly rate
+            </span>
+          </div>
+
+          <p
+            class="hidden mt-2 text-[1rem] font-medium text-[var(--ink)]"
+            data-studio-skip-msg
+          >
+            Skip this one. Savings pays as much or more.
+          </p>
+
+          <!-- Sleek Glowing Dual Comparison Bars on a Shared Scale -->
+          <div class="mt-7 space-y-4">
+            <div>
+              <div class="flex items-baseline justify-between text-[1rem]">
+                <span class="font-medium text-[var(--ink)]">Bonus after fees</span>
+                <span class="tabular-money font-semibold text-[var(--ink)]" data-bar-bonus-text>
+                  {d.netFormatted}
+                </span>
+              </div>
+              <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  class="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#4285F4] via-[#7B92F8] to-[#5BE59A]"
+                  style={`transform: scaleX(${bonusBarRatio});`}
+                  data-bar-bonus-fill
+                ></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-baseline justify-between text-[1rem]">
+                <span class="font-medium text-[var(--ink-2)]">Savings interest</span>
+                <span class="tabular-money font-semibold text-[var(--ink-2)]" data-bar-savings-text>
+                  {d.savingsFormatted}
+                </span>
+              </div>
+              <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  class="h-full w-full origin-left rounded-full bg-[#C6CEE0]/45"
+                  style={`transform: scaleX(${savingsBarRatio});`}
+                  data-bar-savings-fill
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Group: Collapsible Optional Dates + Full-Width 52px Pill CTA + Honest Note -->
+        <div class="relative z-10 mt-7 space-y-4 border-t border-white/10 pt-5">
+          <details class="dates-disclosure rounded-2xl border border-white/12 bg-[#121929]/55 px-4">
+            <summary class="flex min-h-[48px] items-center justify-between gap-3 text-[1rem] font-medium text-[var(--ink)]">
+              <span>Optional: add your offer dates</span>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="none"
+                class="dates-disclosure-chevron shrink-0 text-[var(--ink-2)]"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4.5 6.75L9 11.25L13.5 6.75"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </summary>
+
+            <div class="grid grid-cols-1 gap-4 border-t border-white/10 pt-3.5 pb-4 sm:grid-cols-2">
+              <div>
+                <label for="studio-due-date" class="flex items-center gap-2 text-[1rem] font-medium text-[var(--ink)]">
+                  <span class="h-2.5 w-2.5 rounded-full bg-[#9B72CB]" aria-hidden="true"></span>
+                  Requirement due
+                </label>
+                <input
+                  id="studio-due-date"
+                  type="date"
+                  class="studio-date-input mt-1.5 w-full"
+                  data-studio-date="due"
+                />
+                <span class="mt-1 block text-[1rem] text-[var(--ink-2)]" data-date-fallback="due">
+                  Check offer
+                </span>
+              </div>
+
+              <div>
+                <label for="studio-close-date" class="flex items-center gap-2 text-[1rem] font-medium text-[var(--ink)]">
+                  <span class="h-2.5 w-2.5 rounded-full bg-[#5BE59A]" aria-hidden="true"></span>
+                  Earliest safe close
+                </label>
+                <input
+                  id="studio-close-date"
+                  type="date"
+                  class="studio-date-input mt-1.5 w-full"
+                  data-studio-date="close"
+                />
+                <span class="mt-1 block text-[1rem] text-[var(--ink-2)]" data-date-fallback="close">
+                  Check offer
+                </span>
+              </div>
+            </div>
+          </details>
+
+          <button
+            type="button"
+            class="btn-studio-cta magnetic-cta"
+            data-copy-tracking-prompt
+          >
+            Copy my Gemini tracking prompt
+          </button>
+
+          <p class="text-[1rem] leading-[1.45] text-[var(--ink-2)]">
+            Assumes bonus account pays no interest. Bonuses are taxable interest income—always check dates on the bank’s page.
+          </p>
+        </div>
+      </div>
+
+      <!-- Single polite screen-reader announcement updated 500ms after input stops -->
+      <div class="sr-only" role="status" aria-live="polite" data-studio-sr-live>
+        Extra cash vs regular savings: {d.extraFormatted}, about {d.yearlyRateFormatted} yearly rate.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import confetti from 'canvas-confetti';
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { calculateBonusStudio, formatWholeDollars } from '../lib/bonusYield';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  let cleanupStudio: (() => void) | null = null;
+
+  function fireCelebration() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      confetti({
+        particleCount: 38,
+        spread: 60,
+        origin: { y: 0.72 },
+        colors: ['#4285F4', '#EA4335', '#FBBC05', '#34A853'],
+        disableForReducedMotion: true,
+      });
+    } catch {
+      // Ignore confetti errors cleanly
+    }
+  }
+
+  function mountBonusStudio() {
+    if (cleanupStudio) {
+      cleanupStudio();
+      cleanupStudio = null;
+    }
+
+    const root = document.querySelector<HTMLElement>('[data-studio-root]');
+    if (!root) return;
+
+    const ac = new AbortController();
+    const mm = gsap.matchMedia();
+
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-studio-preset]'));
+    const bonusInput = root.querySelector<HTMLInputElement>('[data-studio-input="bonus"]');
+    const cashInput = root.querySelector<HTMLInputElement>('[data-studio-input="cash"]');
+    const daysInput = root.querySelector<HTMLInputElement>('[data-studio-input="days"]');
+    const apyInput = root.querySelector<HTMLInputElement>('[data-studio-input="apy"]');
+    const feeInput = root.querySelector<HTMLInputElement>('[data-studio-input="fee"]');
+
+    const bonusSlider = root.querySelector<HTMLInputElement>('[data-studio-slider="bonus"]');
+    const cashSlider = root.querySelector<HTMLInputElement>('[data-studio-slider="cash"]');
+    const daysSlider = root.querySelector<HTMLInputElement>('[data-studio-slider="days"]');
+    const apySlider = root.querySelector<HTMLInputElement>('[data-studio-slider="apy"]');
+
+    const ddCheck = root.querySelector<HTMLInputElement>('[data-studio-dd-check]');
+    const ddWarning = root.querySelector<HTMLElement>('[data-studio-dd-warning]');
+    const errorEl = root.querySelector<HTMLElement>('[data-studio-error]');
+
+    const jewelEl = root.querySelector<HTMLElement>('[data-studio-jewel]');
+    const emeraldGlow = root.querySelector<HTMLElement>('[data-studio-emerald-glow]');
+    const odoWrap = root.querySelector<HTMLElement>('[data-studio-odo-wrap]');
+    const odoSign = root.querySelector<HTMLElement>('[data-odo-sign]');
+    const odoDigits = root.querySelector<HTMLElement>('[data-odo-digits]');
+    const rateBadge = root.querySelector<HTMLElement>('[data-studio-rate-badge]');
+    const skipMsg = root.querySelector<HTMLElement>('[data-studio-skip-msg]');
+
+    const barBonusText = root.querySelector<HTMLElement>('[data-bar-bonus-text]');
+    const barBonusFill = root.querySelector<HTMLElement>('[data-bar-bonus-fill]');
+    const barSavingsText = root.querySelector<HTMLElement>('[data-bar-savings-text]');
+    const barSavingsFill = root.querySelector<HTMLElement>('[data-bar-savings-fill]');
+
+    const dueDate = root.querySelector<HTMLInputElement>('[data-studio-date="due"]');
+    const closeDate = root.querySelector<HTMLInputElement>('[data-studio-date="close"]');
+    const dueFallback = root.querySelector<HTMLElement>('[data-date-fallback="due"]');
+    const closeFallback = root.querySelector<HTMLElement>('[data-date-fallback="close"]');
+
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy-tracking-prompt]');
+    const srLive = root.querySelector<HTMLElement>('[data-studio-sr-live]');
+
+    const ribbonBeam = root.querySelector<SVGPathElement>('[data-studio-ribbon-beam]');
+
+    if (!bonusInput || !cashInput || !daysInput || !apyInput || !feeInput) return;
+
+    let srTimer = 0;
+    let copyTimer = 0;
+    let lastValidState = {
+      bonus: '$300',
+      cash: '$5,000',
+      days: '90',
+      fee: '$0',
+      extraFormatted: '$251',
+    };
+
+    function syncPresetActiveState() {
+      const curB = bonusInput!.value.trim();
+      const curC = cashInput!.value.trim();
+      const curD = daysInput!.value.trim();
+      const curF = feeInput!.value.trim();
+      presetBtns.forEach((btn) => {
+        const match =
+          btn.dataset.presetBonus === curB &&
+          btn.dataset.presetCash === curC &&
+          btn.dataset.presetDays === curD &&
+          btn.dataset.presetFee === curF;
+        btn.dataset.active = match ? 'true' : 'false';
+      });
+    }
+
+    function updateSliderVisual(slider: HTMLInputElement | null, val: number) {
+      if (!slider) return;
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const clamped = Math.min(max, Math.max(min, val));
+      slider.value = String(clamped);
+      const pct = ((clamped - min) / Math.max(1, max - min)) * 100;
+      slider.style.setProperty('--pct', `${pct.toFixed(1)}%`);
+    }
+
+    function buildOdometerDom(targetDollars: number, animate: boolean) {
+      if (!odoDigits || !odoSign) return;
+      odoSign.textContent = targetDollars < 0 ? '-' : '';
+
+      const chars = Math.abs(Math.round(targetDollars)).toLocaleString('en-US').split('');
+
+      const pattern = chars.map((c) => (c === ',' ? ',' : 'd')).join('');
+      if (odoDigits.dataset.pattern !== pattern) {
+        odoDigits.innerHTML = '';
+        odoDigits.dataset.pattern = pattern;
+        chars.forEach((ch) => {
+          if (ch === ',') {
+            const comma = document.createElement('span');
+            comma.textContent = ',';
+            odoDigits.appendChild(comma);
+          } else {
+            const slot = document.createElement('span');
+            slot.className = 'odo-slot';
+            const strip = document.createElement('span');
+            strip.className = 'odo-strip';
+            for (let n = 0; n <= 9; n++) {
+              const span = document.createElement('span');
+              span.textContent = String(n);
+              strip.appendChild(span);
+            }
+            slot.appendChild(strip);
+            odoDigits.appendChild(slot);
+          }
+        });
+      }
+
+      const digitStrips: { strip: HTMLElement; val: number }[] = [];
+      Array.from(odoDigits.children).forEach((child, i) => {
+        const ch = chars[i];
+        if (ch && ch !== ',') {
+          const strip = child.querySelector<HTMLElement>('.odo-strip');
+          if (strip) digitStrips.push({ strip, val: Number(ch) });
+        }
+      });
+
+      const total = digitStrips.length;
+      digitStrips.forEach(({ strip, val }, i) => {
+        const idxFromRight = total - 1 - i;
+        if (!animate) {
+          gsap.set(strip, { yPercent: -val * 10 });
+        } else {
+          gsap.to(strip, {
+            yPercent: -val * 10,
+            duration: 0.7,
+            delay: idxFromRight * 0.04,
+            ease: 'expo.out',
+            overwrite: 'auto',
+          });
+        }
+      });
+    }
+
+    function recompute(animate = true) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shouldAnimate = animate && !reduced;
+
+      syncPresetActiveState();
+
+      const res = calculateBonusStudio({
+        bonus: bonusInput!.value,
+        cash: cashInput!.value,
+        days: daysInput!.value,
+        apy: apyInput!.value,
+        monthlyFee: feeInput!.value,
+      });
+
+      bonusInput!.setAttribute('aria-invalid', !res.ok && res.field === 'bonus' ? 'true' : 'false');
+      cashInput!.setAttribute('aria-invalid', !res.ok && res.field === 'cash' ? 'true' : 'false');
+      daysInput!.setAttribute('aria-invalid', !res.ok && res.field === 'days' ? 'true' : 'false');
+      apyInput!.setAttribute('aria-invalid', !res.ok && res.field === 'apy' ? 'true' : 'false');
+      feeInput!.setAttribute('aria-invalid', !res.ok && res.field === 'monthlyFee' ? 'true' : 'false');
+
+      if (!res.ok) {
+        if (errorEl) {
+          errorEl.textContent = res.error;
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      errorEl?.classList.add('hidden');
+
+      updateSliderVisual(bonusSlider, res.bonusCents / 100);
+      updateSliderVisual(cashSlider, res.cashCents / 100);
+      updateSliderVisual(daysSlider, res.holdDays);
+      updateSliderVisual(apySlider, res.apyPercent);
+
+      lastValidState = {
+        bonus: formatWholeDollars(Math.round(res.bonusCents / 100)),
+        cash: formatWholeDollars(Math.round(res.cashCents / 100)),
+        days: String(res.holdDays),
+        fee: formatWholeDollars(Math.round(res.monthlyFeeCents / 100)),
+        extraFormatted: res.extraFormatted,
+      };
+
+      buildOdometerDom(res.extraDollars, shouldAnimate);
+
+      const isPositive = res.extraDollars > 0;
+      if (odoWrap) {
+        odoWrap.classList.toggle('text-[var(--money)]', isPositive);
+        odoWrap.classList.toggle('text-[var(--ink)]', !isPositive);
+      }
+      if (emeraldGlow) {
+        emeraldGlow.style.opacity = isPositive ? '1' : '0';
+      }
+
+      skipMsg?.classList.toggle('hidden', isPositive);
+
+      if (rateBadge) {
+        rateBadge.textContent = `${res.yearlyRateFormatted} yearly rate`;
+        rateBadge.classList.toggle('border-[#5BE59A]/40', isPositive);
+        rateBadge.classList.toggle('bg-[#5BE59A]/12', isPositive);
+        rateBadge.classList.toggle('text-[#5BE59A]', isPositive);
+        rateBadge.classList.toggle('border-white/20', !isPositive);
+        rateBadge.classList.toggle('bg-white/10', !isPositive);
+        rateBadge.classList.toggle('text-[var(--ink)]', !isPositive);
+      }
+
+      const maxScale = Math.max(res.netDollars, res.savingsDollars, 1);
+      const bRatio = res.netDollars > 0 ? Math.min(1, res.netDollars / maxScale) : 0;
+      const sRatio = res.savingsDollars > 0 ? Math.min(1, res.savingsDollars / maxScale) : 0;
+
+      if (barBonusText) barBonusText.textContent = res.netFormatted;
+      if (barSavingsText) barSavingsText.textContent = res.savingsFormatted;
+
+      if (barBonusFill) {
+        if (shouldAnimate) {
+          gsap.to(barBonusFill, { scaleX: bRatio, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+        } else {
+          barBonusFill.style.transform = `scaleX(${bRatio})`;
+        }
+      }
+      if (barSavingsFill) {
+        if (shouldAnimate) {
+          gsap.to(barSavingsFill, { scaleX: sRatio, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+        } else {
+          barSavingsFill.style.transform = `scaleX(${sRatio})`;
+        }
+      }
+
+      window.clearTimeout(srTimer);
+      srTimer = window.setTimeout(() => {
+        if (srLive) {
+          srLive.textContent =
+            res.extraDollars > 0
+              ? `Extra cash vs regular savings: ${res.extraFormatted}, about ${res.yearlyRateFormatted} yearly rate.`
+              : `Extra cash vs regular savings: ${res.extraFormatted}. Skip this one. Savings pays as much or more.`;
+        }
+      }, 500);
+    }
+
+    // 1-tap Presets + subtle celebration
+    presetBtns.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          bonusInput.value = btn.dataset.presetBonus || '300';
+          cashInput.value = btn.dataset.presetCash || '5000';
+          daysInput.value = btn.dataset.presetDays || '90';
+          feeInput.value = btn.dataset.presetFee || '0';
+          recompute(true);
+          fireCelebration();
+        },
+        { signal: ac.signal }
+      );
+    });
+
+    for (const inp of [bonusInput, cashInput, daysInput, apyInput, feeInput]) {
+      inp.addEventListener('input', () => recompute(true), { signal: ac.signal });
+    }
+
+    bonusSlider?.addEventListener(
+      'input',
+      () => {
+        bonusInput.value = bonusSlider.value;
+        recompute(true);
+      },
+      { signal: ac.signal }
+    );
+    cashSlider?.addEventListener(
+      'input',
+      () => {
+        cashInput.value = cashSlider.value;
+        recompute(true);
+      },
+      { signal: ac.signal }
+    );
+    daysSlider?.addEventListener(
+      'input',
+      () => {
+        daysInput.value = daysSlider.value;
+        recompute(true);
+      },
+      { signal: ac.signal }
+    );
+    apySlider?.addEventListener(
+      'input',
+      () => {
+        apyInput.value = apySlider.value;
+        recompute(true);
+      },
+      { signal: ac.signal }
+    );
+
+    ddCheck?.addEventListener(
+      'change',
+      () => {
+        ddWarning?.classList.toggle('hidden', !ddCheck.checked);
+      },
+      { signal: ac.signal }
+    );
+
+    const syncDateFallback = (inp: HTMLInputElement | null, label: HTMLElement | null) => {
+      if (!inp || !label) return;
+      label.classList.toggle('hidden', Boolean(inp.value));
+    };
+    dueDate?.addEventListener('change', () => syncDateFallback(dueDate, dueFallback), { signal: ac.signal });
+    closeDate?.addEventListener('change', () => syncDateFallback(closeDate, closeFallback), { signal: ac.signal });
+
+    copyBtn?.addEventListener(
+      'click',
+      async () => {
+        const ddNote = ddCheck?.checked
+          ? 'Note that it requires direct deposit from work or benefits.'
+          : 'No direct deposit requirement checked.';
+        const dueNote = dueDate?.value ? ` Requirement deadline: ${dueDate.value}.` : '';
+        const closeNote = closeDate?.value ? ` Earliest safe close date: ${closeDate.value}.` : '';
+        const promptText = `Help me track a ${lastValidState.bonus} bank bonus with a ${lastValidState.cash} deposit held for ${lastValidState.days} days (estimated fees ${lastValidState.fee}/month, roughly ${lastValidState.extraFormatted} extra vs savings). ${ddNote}${dueNote}${closeNote} List every requirement from the offer terms I paste next, confirm the dates with me first, and remind me 7 days before the deadline.`;
+
+        let ok = false;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(promptText);
+            ok = true;
+          }
+        } catch {
+          ok = false;
+        }
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = promptText;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            ta.remove();
+          } catch {
+            ok = false;
+          }
+        }
+
+        window.clearTimeout(copyTimer);
+        if (ok) {
+          copyBtn.setAttribute('data-copied', 'true');
+          copyBtn.textContent = 'Copied';
+          fireCelebration();
+          if (srLive) srLive.textContent = 'Personalized tracking prompt copied to clipboard.';
+          copyTimer = window.setTimeout(() => {
+            copyBtn.removeAttribute('data-copied');
+            copyBtn.textContent = 'Copy my Gemini tracking prompt';
+          }, 2000);
+        }
+      },
+      { signal: ac.signal }
+    );
+
+    mm.add(
+      {
+        motion: '(prefers-reduced-motion: no-preference)',
+        fineDesktop: '(pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)',
+      },
+      (context) => {
+        const { motion, fineDesktop } = context.conditions!;
+
+        if (motion && ribbonBeam) {
+          const len = ribbonBeam.getTotalLength();
+          ribbonBeam.style.strokeDasharray = `${len}`;
+          ribbonBeam.style.strokeDashoffset = `${len}`;
+          const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-step-dot]'));
+
+          gsap.to(ribbonBeam, {
+            strokeDashoffset: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root,
+              start: 'top 78%',
+              end: 'top 28%',
+              scrub: 0.6,
+              onUpdate: (self) => {
+                const p = self.progress;
+                dots.forEach((dot, idx) => {
+                  const active = p >= idx * 0.36;
+                  dot.style.transform = active ? 'scale(1.18)' : 'scale(1)';
+                });
+              },
+            },
+          });
+        }
+
+        if (fineDesktop && jewelEl) {
+          const rxTo = gsap.quickTo(jewelEl, 'rotationX', { duration: 0.4, ease: 'power2.out' });
+          const ryTo = gsap.quickTo(jewelEl, 'rotationY', { duration: 0.4, ease: 'power2.out' });
+          jewelEl.style.transformPerspective = '1200px';
+
+          jewelEl.addEventListener(
+            'pointermove',
+            (e) => {
+              const r = jewelEl.getBoundingClientRect();
+              const lx = e.clientX - r.left;
+              const ly = e.clientY - r.top;
+              jewelEl.style.setProperty('--spot-x', `${lx}px`);
+              jewelEl.style.setProperty('--spot-y', `${ly}px`);
+              jewelEl.style.setProperty('--spot-alpha', '1');
+              const tx = (lx / r.width - 0.5) * 8;
+              const ty = -(ly / r.height - 0.5) * 8;
+              rxTo(Math.max(-5, Math.min(5, ty)));
+              ryTo(Math.max(-5, Math.min(5, tx)));
+            },
+            { passive: true, signal: ac.signal }
+          );
+          jewelEl.addEventListener(
+            'pointerleave',
+            () => {
+              jewelEl.style.setProperty('--spot-alpha', '0');
+              rxTo(0);
+              ryTo(0);
+            },
+            { passive: true, signal: ac.signal }
+          );
+        }
+      }
+    );
+
+    cleanupStudio = () => {
+      window.clearTimeout(srTimer);
+      window.clearTimeout(copyTimer);
+      mm.revert();
+      ac.abort();
+    };
+  }
+
+  document.addEventListener('astro:page-load', mountBonusStudio);
+  document.addEventListener('astro:before-swap', () => {
+    if (cleanupStudio) {
+      cleanupStudio();
+      cleanupStudio = null;
+    }
+  });
+</script>

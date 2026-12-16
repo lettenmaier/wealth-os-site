@@ -1,0 +1,259 @@
+<canvas
+  id="aurora-canvas"
+  class="pointer-events-none fixed inset-0 -z-10 block h-full w-full opacity-0"
+  aria-hidden="true"
+></canvas>
+
+<script>
+  let cleanupAurora: (() => void) | null = null;
+
+  function mountThreeAurora() {
+    if (cleanupAurora) {
+      cleanupAurora();
+      cleanupAurora = null;
+    }
+
+    const canvas = document.getElementById('aurora-canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    let cancelled = false;
+    let rafId = 0;
+    let delayTimer = 0;
+    let renderer: import('three').WebGLRenderer | null = null;
+    let geometry: import('three').BufferGeometry | null = null;
+    let material: import('three').ShaderMaterial | null = null;
+    let io: IntersectionObserver | null = null;
+    const ac = new AbortController();
+
+    async function init() {
+      if (cancelled || !canvas) return;
+
+      let THREE: typeof import('three');
+      try {
+        THREE = await import('three');
+      } catch {
+        return;
+      }
+
+      if (cancelled || !document.body.contains(canvas)) return;
+
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: false,
+          alpha: true,
+          powerPreference: 'high-performance',
+        });
+      } catch {
+        return;
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+      // Single-triangle full-screen cover
+      geometry = new THREE.BufferGeometry();
+      const vertices = new Float32Array([
+        -1.0, -1.0, 0.0,
+         3.0, -1.0, 0.0,
+        -1.0,  3.0, 0.0,
+      ]);
+      geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+
+      const uniforms = {
+        uTime: { value: 0.0 },
+        uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+      };
+
+      const vertexShader = `
+        varying vec2 vUv;
+        void main() {
+          vUv = position.xy * 0.5 + 0.5;
+          gl_Position = vec4(position, 1.0);
+        }
+      `;
+
+      const fragmentShader = `
+        precision highp float;
+
+        uniform float uTime;
+        uniform vec2 uRes;
+        varying vec2 vUv;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        float softEllipse(vec2 uv, vec2 center, vec2 radii, float warp) {
+          vec2 d = (uv - center) / radii;
+          float distSq = dot(d, d) + warp;
+          return exp(-max(0.0, distSq) * 1.85);
+        }
+
+        void main() {
+          float aspect = uRes.x / max(1.0, uRes.y);
+          vec2 uv = vUv;
+
+          // 24-second cyclic drift
+          float angle = (uTime / 24.0) * 6.2831853;
+          vec2 drift = vec2(cos(angle), sin(angle)) * 0.045;
+
+          vec2 noiseCoord = vec2(uv.x * aspect, uv.y) * 1.8 + drift * 3.5;
+          float n1 = noise(noiseCoord) - 0.5;
+          float n2 = noise(noiseCoord * 1.7 + vec2(3.4, -2.1)) - 0.5;
+          float warp = (n1 * 0.35 + n2 * 0.22);
+
+          // Three soft elliptical lights (y converted from CSS top% -> GL bottom-up y)
+          // Blue at (18%, 8%) -> (0.18, 0.92), r 0.55, i 0.34
+          float lBlue = softEllipse(uv + drift * 0.6, vec2(0.18, 0.92), vec2(0.55 / max(1.0, aspect * 0.7), 0.55), warp) * 0.34;
+          // Violet at (72%, 22%) -> (0.72, 0.78), r 0.45, i 0.26
+          float lViolet = softEllipse(uv - drift * 0.7, vec2(0.72, 0.78), vec2(0.45 / max(1.0, aspect * 0.7), 0.45), warp * 0.9) * 0.26;
+          // Rose at (88%, 70%) -> (0.88, 0.30), r 0.35, i 0.14
+          float lRose = softEllipse(uv + vec2(-drift.y, drift.x) * 0.5, vec2(0.88, 0.30), vec2(0.35 / max(1.0, aspect * 0.7), 0.35), warp * 0.8) * 0.14;
+
+          vec3 voidBg  = vec3(0.0196, 0.0275, 0.0510); // #05070D
+          vec3 gBlue   = vec3(0.2588, 0.5216, 0.9569); // #4285F4
+          vec3 gViolet = vec3(0.6078, 0.4471, 0.7961); // #9B72CB
+          vec3 gRose   = vec3(0.8510, 0.3961, 0.4392); // #D96570
+
+          vec3 col = voidBg + gBlue * lBlue + gViolet * lViolet + gRose * lRose;
+
+          // Subtle 1.5% animated micro-grain to eliminate gradient banding
+          float grain = (hash(gl_FragCoord.xy + fract(uTime * 10.0)) - 0.5) * 0.015;
+          gl_FragColor = vec4(clamp(col + grain, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      material = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader,
+        fragmentShader,
+        depthWrite: false,
+        depthTest: false,
+      });
+
+      const mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
+
+      const syncHalfResSize = () => {
+        if (!renderer) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        // Half resolution backing store stretched smoothly via CSS
+        renderer.setSize(Math.max(1, Math.floor(w * 0.5)), Math.max(1, Math.floor(h * 0.5)), false);
+        uniforms.uRes.value.set(w, h);
+      };
+
+      syncHalfResSize();
+      window.addEventListener('resize', syncHalfResSize, { passive: true, signal: ac.signal });
+
+      canvas.addEventListener(
+        'webglcontextlost',
+        (e) => {
+          e.preventDefault();
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = 0;
+          canvas.style.opacity = '0';
+        },
+        { signal: ac.signal }
+      );
+
+      let heroInView = true;
+      const heroEl = document.getElementById('hero');
+      if (heroEl && 'IntersectionObserver' in window) {
+        io = new IntersectionObserver(
+          (entries) => {
+            heroInView = entries[0]?.isIntersecting ?? true;
+          },
+          { threshold: 0.01 }
+        );
+        io.observe(heroEl);
+      }
+
+      const startMs = performance.now();
+      let lastDrawMs = 0;
+      let fadedIn = false;
+
+      const loop = (now: number) => {
+        if (cancelled || !renderer || document.hidden) {
+          rafId = 0;
+          return;
+        }
+
+        // Throttle to 20fps once scrolled past #hero
+        const minFrameInterval = heroInView ? 0 : 50;
+        if (now - lastDrawMs >= minFrameInterval) {
+          lastDrawMs = now;
+          uniforms.uTime.value = (now - startMs) * 0.001;
+          renderer.render(scene, camera);
+          if (!fadedIn) {
+            fadedIn = true;
+            canvas.style.transition = 'opacity 1.2s ease';
+            canvas.style.opacity = '1';
+          }
+        }
+
+        rafId = requestAnimationFrame(loop);
+      };
+
+      document.addEventListener(
+        'visibilitychange',
+        () => {
+          if (document.hidden && rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          } else if (!document.hidden && !rafId && !cancelled) {
+            rafId = requestAnimationFrame(loop);
+          }
+        },
+        { signal: ac.signal }
+      );
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // Lazy-load after first paint
+    requestAnimationFrame(() => {
+      if (cancelled) return;
+      delayTimer = window.setTimeout(() => void init(), 30);
+    });
+
+    cleanupAurora = () => {
+      cancelled = true;
+      window.clearTimeout(delayTimer);
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      ac.abort();
+      io?.disconnect();
+      geometry?.dispose();
+      material?.dispose();
+      renderer?.dispose();
+      renderer = null;
+    };
+  }
+
+  document.addEventListener('astro:page-load', mountThreeAurora);
+  document.addEventListener('astro:before-swap', () => {
+    if (cleanupAurora) {
+      cleanupAurora();
+      cleanupAurora = null;
+    }
+  });
+</script>

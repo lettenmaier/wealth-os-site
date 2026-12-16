@@ -1,159 +1,479 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BookOpen from '@lucide/astro/icons/book-open';
+import GoogleIcons from '../components/GoogleIcons.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 
-const rawEntries = await getCollection('guide');
-const chapters = await Promise.all(
-  rawEntries
-    .sort((a, b) => a.data.order - b.data.order)
-    .map(async (entry) => {
-      const slug = entry.id.replace(/\.md$/, '');
-      const { Content } = await render(entry);
-      return {
-        slug,
-        data: entry.data,
-        Content,
-      };
-    })
-);
-
-const totalMinutes = chapters.reduce(
-  (sum, ch) => sum + ch.data.estimatedMinutes,
-  0
-);
+const steps = [
+  {
+    num: 1,
+    id: 'step-1',
+    title: '1. Connect your apps',
+    summary:
+      'Open Gemini at gemini.google.com and turn on Google Workspace in Settings. Also make sure Gemini History is on, plus Smart features inside your Gmail Settings.',
+    prompt: 'Tell me which of my Google apps you can use right now. Do not change anything.',
+  },
+  {
+    num: 2,
+    id: 'step-2',
+    title: '2. Choose an offer',
+    summary:
+      'On doctorofcredit.com, note the requirement, deadline, fees, and whether direct deposit is needed. Then open the bank’s own offer page and copy the real terms.',
+    prompt:
+      'Here are the offer terms I copied: [paste]. List what I must do, every deadline, all fees, and anything unclear. Use plain words. Do not guess.',
+  },
+  {
+    num: 3,
+    id: 'step-3',
+    title: '3. Track your dates',
+    summary:
+      'Create a folder called ClearBonus in Google Drive for your offer screenshots. Then ask Gemini to organize a simple tracker sheet and Calendar alerts.',
+    prompt:
+      'Using only the terms above, make a Google Sheet with task, due date, and done. Show me the dates first. After I approve them, add Calendar reminders 7 days before each.',
+  },
+  {
+    num: 4,
+    id: 'step-4',
+    title: '4. Collect & close safely',
+    summary:
+      'Confirm the bonus posted and the early-closure date on the bank’s page has passed before moving money or closing the account. Check the date on the bank’s own offer page.',
+    prompt:
+      'Look in my Gmail for messages from [bank name] about my bonus. Summarize what they say and link each email. Do not send, delete, or change anything.',
+  },
+] as const;
 ---
 
 <SiteLayout
-  title="Setup Guide — Wealth OS"
-  description="Five-chapter setup guide for deploying Wealth OS in Google Drive, Sheets, Docs, and Apps Script with zero subscriptions or external aggregators."
+  title="4-Step Guide | ClearBonus"
+  description="Four short steps to connect Gemini to your Google apps, pick a real offer, track deadlines safely, and check for payout."
   canonicalPath="/guide"
+  enableAurora={false}
 >
-  <section class="border-b border-[var(--border-default)] py-14 sm:py-16">
-    <div class="mx-auto max-w-[1120px] px-4 sm:px-6">
-      <div class="max-w-3xl space-y-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <span
-            class="eyebrow-label inline-flex items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--surface-2)] px-3 py-1.5 text-[var(--emerald)]"
-          >
-            <BookOpen class="h-3.5 w-3.5" aria-hidden="true" />
-            SETUP GUIDE · {chapters.length} CHAPTERS · ~{totalMinutes} MIN READ
-          </span>
-          <span
-            class="eyebrow-label rounded-md border border-[var(--border-default)] bg-[var(--surface-1)] px-3 py-1.5 text-[var(--text-secondary)]"
-          >
-            US-focused framework · Free Google Core + Optional AI Automation
-          </span>
-        </div>
-
-        <h1
-          class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl"
-        >
-          Deploy Wealth OS in your own Google workspace.
-        </h1>
-        <p class="text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-          Work through each chapter in order. Every rule, directory name, and script
-          boundary is designed so you retain 100% control over your cash and data.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <div class="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 lg:py-16">
-    <!-- Top anchor list below 64rem -->
-    <nav
-      aria-label="Guide chapters"
-      class="mb-10 rounded-xl border border-[var(--border-default)] bg-[var(--surface-1)] p-5 lg:hidden"
-    >
-      <p class="eyebrow-label mb-3 text-[var(--text-secondary)]">
-        TABLE OF CONTENTS
-      </p>
-      <ol class="space-y-1.5 text-sm">
-        {
-          chapters.map((ch) => (
-            <li>
-              <a
-                href={`#${ch.slug}`}
-                class="flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 py-2 text-[var(--text-primary)] no-underline hover:bg-[var(--surface-2)]"
-              >
-                <span>
-                  <span class="font-mono-tabular mr-2 text-xs text-[var(--emerald)]">
-                    0{ch.data.order}
-                  </span>
-                  {ch.data.title}
-                </span>
-                <span class="font-mono-tabular shrink-0 text-xs text-[var(--text-secondary)]">
-                  {ch.data.estimatedMinutes}m
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
-    </nav>
-
-    <div class="lg:flex lg:items-start lg:gap-12">
-      <!-- Sticky 16rem left TOC at >= 64rem -->
-      <aside class="hidden lg:sticky lg:top-24 lg:block lg:w-[16rem] lg:shrink-0">
-        <nav
-          aria-label="Guide table of contents"
-          class="rounded-xl border border-[var(--border-default)] bg-[var(--surface-1)] p-5"
-        >
-          <p class="eyebrow-label mb-3 text-[var(--text-secondary)]">
-            CHAPTERS
-          </p>
-          <ol class="space-y-1">
-            {
-              chapters.map((ch) => (
-                <li>
-                  <a
-                    href={`#${ch.slug}`}
-                    class="flex min-h-[44px] items-start gap-2.5 rounded-lg px-2.5 py-2 text-sm leading-snug text-[var(--text-secondary)] no-underline transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
-                  >
-                    <span class="font-mono-tabular mt-0.5 shrink-0 text-xs text-[var(--emerald)]">
-                      0{ch.data.order}
-                    </span>
-                    <span>{ch.data.title}</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ol>
-        </nav>
-      </aside>
-
-      <!-- 68ch reading column -->
-      <div class="min-w-0 flex-1 space-y-12">
-        {
-          chapters.map(({ slug, data, Content }) => (
-            <article
-              id={slug}
-              class="precision-card min-w-0 w-full space-y-5 p-5 sm:p-7"
-            >
-              <header class="border-b border-[var(--border-default)] pb-5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="eyebrow-label text-[var(--emerald)]">
-                    CHAPTER 0{data.order}
-                  </span>
-                  <span class="font-mono-tabular text-xs text-[var(--text-secondary)]">
-                    ~{data.estimatedMinutes} min read
-                  </span>
-                </div>
-                <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-                  {data.title}
-                </h2>
-                <p class="mt-2 text-sm text-[var(--text-secondary)]">
-                  {data.description}
-                </p>
-              </header>
-
-              <div class="guide-prose">
-                <Content />
-              </div>
-            </article>
-          ))
-        }
+  <!-- Mobile Sticky Top Bar ("Step X of 4") -->
+  <div class="sticky top-[104px] min-[440px]:top-[64px] z-30 border-b border-white/10 bg-[#05070D]/92 backdrop-blur-md lg:hidden">
+    <div class="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-2.5 text-[1rem] font-medium">
+      <span class="text-white" data-mobile-step-label>Step 1 of 4</span>
+      <div class="h-1.5 w-32 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+        <div class="h-full w-0 bg-gradient-to-r from-[#4285F4] via-[#9B72CB] to-[#5BE59A] transition-[width] duration-200" data-mobile-progress-bar></div>
       </div>
     </div>
   </div>
+
+  <div class="mx-auto max-w-[1120px] px-4 pt-32 min-[440px]:pt-24 pb-16 sm:px-6 lg:pt-28" data-guide-root>
+    <header class="max-w-[720px] border-b border-white/10 pb-8 lg:ml-[300px]">
+      <h1
+        class="text-[2.25rem] font-semibold tracking-[-0.02em] text-white sm:text-[3rem]"
+        style="font-family: var(--font-display);"
+      >
+        How to track a bonus with Gemini.
+      </h1>
+      <p class="mt-3 text-[1.125rem] text-[var(--ink-2)]">
+        For US adults 18+ with a personal Google Account and Gemini History on. Nothing to buy. Bonus rules vary. Never paste passwords, account numbers, or SSNs.
+      </p>
+    </header>
+
+    <div class="mt-10 lg:flex lg:items-start lg:gap-10">
+      <!-- Desktop 260px Sticky Left Progress Rail with vertical Gemini Light Beam -->
+      <aside class="hidden lg:sticky lg:top-24 lg:block lg:w-[260px] lg:shrink-0">
+        <div class="slab p-5">
+          <div class="relative pl-6">
+            <!-- Continuous vertical light track & animated fill beam -->
+            <div
+              class="absolute left-1.5 top-2 bottom-2 w-[2px] rounded-full bg-white/12 overflow-hidden"
+              aria-hidden="true"
+            >
+              <div
+                class="w-full origin-top rounded-full bg-gradient-to-b from-[#4285F4] via-[#9B72CB] to-[#5BE59A] transition-all duration-300"
+                style="height: 0%;"
+                data-rail-beam-fill
+              ></div>
+            </div>
+
+            <ol class="space-y-4">
+              {
+                steps.map((s) => (
+                  <li class="relative">
+                    <span
+                      data-rail-dot={s.num}
+                      class="absolute -left-[22px] top-1.5 h-3 w-3 rounded-full border border-white/30 bg-[#0C111D] transition-colors"
+                      aria-hidden="true"
+                    ></span>
+                    <a
+                      href={`#${s.id}`}
+                      data-rail-link={s.num}
+                      class="block text-[1rem] font-medium leading-[1.35] text-[var(--ink-2)] no-underline hover:text-white"
+                    >
+                      {s.title}
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+
+          <div class="mt-6 border-t border-white/10 pt-4">
+            <p class="text-[1rem] font-medium text-[var(--ink)]" data-desktop-progress-text>
+              0 of 4 done
+            </p>
+            <button
+              type="button"
+              class="mt-3 inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border border-white/15 bg-transparent px-4 text-[1rem] font-medium text-[var(--ink-2)] hover:border-white/35 hover:text-white cursor-pointer"
+              data-guide-reset
+            >
+              Start over
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 720px Reading Column -->
+      <div class="min-w-0 max-w-[720px] flex-1 space-y-10">
+        {
+          steps.map((s) => (
+            <section
+              id={s.id}
+              data-guide-chapter={s.num}
+              class="slab scroll-mt-40 min-[440px]:scroll-mt-28 p-6 sm:p-8"
+            >
+              <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                <div class="space-y-2.5 flex-1">
+                  <!-- Clean neutral icon cluster matching chapter -->
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    {s.num === 1 && (
+                      <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#121929]">
+                        <GoogleIcons name="gemini" size={22} />
+                      </span>
+                    )}
+                    {s.num === 2 && (
+                      <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#121929]">
+                        <GoogleIcons name="docs" size={22} />
+                      </span>
+                    )}
+                    {s.num === 3 && (
+                      <div class="flex items-center gap-2">
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#121929]">
+                          <GoogleIcons name="drive" size={22} />
+                        </span>
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#121929]">
+                          <GoogleIcons name="sheets" size={22} />
+                        </span>
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#121929]">
+                          <GoogleIcons name="calendar" size={22} />
+                        </span>
+                      </div>
+                    )}
+                    {s.num === 4 && (
+                      <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#121929]">
+                        <GoogleIcons name="gmail" size={22} />
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 class="text-[1.75rem] font-semibold text-white sm:text-[2rem]">
+                    {s.title}
+                  </h2>
+
+                  <p class="text-[1.125rem] leading-[1.55] text-[var(--ink-2)]">
+                    {s.summary}
+                  </p>
+                </div>
+
+                <!-- Clean Custom SVG Step Illustration -->
+                <div
+                  class="hidden sm:flex h-24 w-28 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#05070D]/60 p-3"
+                  aria-hidden="true"
+                >
+                  {s.num === 1 && (
+                    <svg viewBox="0 0 80 64" class="h-full w-full" fill="none">
+                      <circle cx="24" cy="32" r="10" stroke="#4285F4" stroke-width="1.8" />
+                      <path d="M34 32H46" stroke="#9B72CB" stroke-width="2" stroke-linecap="round" />
+                      <circle cx="56" cy="32" r="10" stroke="#5BE59A" stroke-width="1.8" />
+                      <path d="M52 32L55 35L61 29" stroke="#5BE59A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {s.num === 2 && (
+                    <svg viewBox="0 0 80 64" class="h-full w-full" fill="none">
+                      <rect x="16" y="10" width="48" height="44" rx="6" stroke="#4285F4" stroke-width="1.8" />
+                      <path d="M26 24H54M26 34H54M26 44H42" stroke="#C6CEE0" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  )}
+                  {s.num === 3 && (
+                    <svg viewBox="0 0 80 64" class="h-full w-full" fill="none">
+                      <rect x="14" y="14" width="52" height="36" rx="6" stroke="#9B72CB" stroke-width="1.8" />
+                      <path d="M14 26H66M36 26V50M50 26V50" stroke="#C6CEE0" stroke-width="1.5" />
+                    </svg>
+                  )}
+                  {s.num === 4 && (
+                    <svg viewBox="0 0 80 64" class="h-full w-full" fill="none">
+                      <path d="M40 12L58 19V33C58 43 49.5 50.5 40 53C30.5 50.5 22 43 22 33V19L40 12Z" stroke="#5BE59A" stroke-width="1.8" />
+                      <path d="M33 32L38 37L48 27" stroke="#5BE59A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                </div>
+              </div>
+
+              <!-- .slab Prompt Card on --slab-hi -->
+              <div class="mt-6 rounded-2xl border border-white/12 bg-[var(--slab-hi)] p-4 sm:p-5">
+                <pre
+                  class="whitespace-pre-wrap break-words font-mono text-[1rem] leading-[1.55] text-[var(--ink)] select-text"
+                  data-prompt-text={s.num}
+                >{s.prompt}</pre>
+
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5">
+                  <button
+                    type="button"
+                    class="copy-btn-48"
+                    data-guide-copy={s.num}
+                  >
+                    Copy prompt
+                  </button>
+
+                  <label class="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border border-white/12 bg-[#0C111D] px-4 text-[1rem] font-medium text-[var(--ink)] hover:border-white/30">
+                    <input
+                      type="checkbox"
+                      class="h-5 w-5 shrink-0 accent-[#5BE59A] rounded"
+                      data-step-check={s.num}
+                    />
+                    <span>I did this</span>
+                  </label>
+                </div>
+
+                <p class="hidden mt-2 text-[1rem] text-[#F5F7FF]" data-manual-hint={s.num}>
+                  Press and hold to copy.
+                </p>
+              </div>
+            </section>
+          ))
+        }
+
+        <div class="flex justify-end lg:hidden">
+          <button
+            type="button"
+            class="inline-flex min-h-[48px] items-center rounded-xl border border-white/15 px-5 text-[1rem] font-medium text-[var(--ink-2)] hover:text-white cursor-pointer"
+            data-guide-reset-mobile
+          >
+            Start over
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sr-only" role="status" aria-live="polite" data-guide-live></div>
 </SiteLayout>
+
+<script>
+  import confetti from 'canvas-confetti';
+
+  const STORAGE_KEY = 'clearbonus-guide-done-v1';
+  let cleanupGuide: (() => void) | null = null;
+
+  function mountGuide() {
+    if (cleanupGuide) {
+      cleanupGuide();
+      cleanupGuide = null;
+    }
+
+    const root = document.querySelector<HTMLElement>('[data-guide-root]');
+    if (!root) return;
+
+    const ac = new AbortController();
+    const timers: number[] = [];
+    const live = document.querySelector<HTMLElement>('[data-guide-live]');
+
+    const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('[data-step-check]'));
+    const beamFill = document.querySelector<HTMLElement>('[data-rail-beam-fill]');
+    const desktopText = document.querySelector<HTMLElement>('[data-desktop-progress-text]');
+    const mobileBar = document.querySelector<HTMLElement>('[data-mobile-progress-bar]');
+    const mobileLabel = document.querySelector<HTMLElement>('[data-mobile-step-label]');
+
+    function loadSaved(): number[] {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((n) => typeof n === 'number') : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDone(nums: number[]) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nums));
+      } catch {
+        // Ignore storage restrictions cleanly
+      }
+    }
+
+    function syncProgress() {
+      const doneNums = checkboxes
+        .filter((cb) => cb.checked)
+        .map((cb) => Number(cb.dataset.stepCheck));
+      const count = doneNums.length;
+      const pct = Math.round((count / 4) * 100);
+
+      if (beamFill) beamFill.style.height = `${pct}%`;
+      if (desktopText) desktopText.textContent = `${count} of 4 done`;
+      if (mobileBar) mobileBar.style.width = `${pct}%`;
+
+      doneNums.forEach((n) => {
+        const dot = document.querySelector<HTMLElement>(`[data-rail-dot="${n}"]`);
+        if (dot) {
+          dot.classList.add('bg-[#5BE59A]', 'border-[#5BE59A]');
+          dot.classList.remove('bg-[#0C111D]', 'border-white/30');
+        }
+      });
+
+      [1, 2, 3, 4].forEach((n) => {
+        if (!doneNums.includes(n)) {
+          const dot = document.querySelector<HTMLElement>(`[data-rail-dot="${n}"]`);
+          if (dot) {
+            dot.classList.remove('bg-[#5BE59A]', 'border-[#5BE59A]');
+            dot.classList.add('bg-[#0C111D]', 'border-white/30');
+          }
+        }
+      });
+
+      saveDone(doneNums);
+    }
+
+    // Hydrate saved state
+    const initialDone = loadSaved();
+    checkboxes.forEach((cb) => {
+      const num = Number(cb.dataset.stepCheck);
+      cb.checked = initialDone.includes(num);
+      cb.addEventListener(
+        'change',
+        () => {
+          syncProgress();
+          const allChecked = checkboxes.every((item) => item.checked);
+          if (allChecked && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            try {
+              confetti({
+                particleCount: 44,
+                spread: 65,
+                origin: { y: 0.7 },
+                colors: ['#4285F4', '#EA4335', '#FBBC05', '#34A853'],
+                disableForReducedMotion: true,
+              });
+            } catch {
+              // Ignore confetti errors cleanly
+            }
+          }
+        },
+        { signal: ac.signal }
+      );
+    });
+    syncProgress();
+
+    // Reset ("Start over")
+    const handleReset = () => {
+      checkboxes.forEach((cb) => {
+        cb.checked = false;
+      });
+      syncProgress();
+      if (live) live.textContent = 'Progress cleared. Started over at step 1.';
+    };
+
+    document.querySelector('[data-guide-reset]')?.addEventListener('click', handleReset, { signal: ac.signal });
+    document.querySelector('[data-guide-reset-mobile]')?.addEventListener('click', handleReset, { signal: ac.signal });
+
+    // Copy buttons with manual fallback ("Press and hold to copy.")
+    const copyBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-guide-copy]'));
+    copyBtns.forEach((btn) => {
+      const num = btn.dataset.guideCopy;
+      const pre = document.querySelector<HTMLElement>(`[data-prompt-text="${num}"]`);
+      const hint = document.querySelector<HTMLElement>(`[data-manual-hint="${num}"]`);
+      let timer = 0;
+
+      btn.addEventListener(
+        'click',
+        async () => {
+          const text = (pre?.textContent || '').trim();
+          let ok = false;
+
+          try {
+            if (navigator.clipboard?.writeText) {
+              await navigator.clipboard.writeText(text);
+              ok = true;
+            }
+          } catch {
+            ok = false;
+          }
+
+          if (!ok && pre) {
+            try {
+              const range = document.createRange();
+              range.selectNodeContents(pre);
+              const sel = window.getSelection();
+              sel?.removeAllRanges();
+              sel?.addRange(range);
+              ok = document.execCommand('copy');
+            } catch {
+              ok = false;
+            }
+          }
+
+          window.clearTimeout(timer);
+          if (ok) {
+            hint?.classList.add('hidden');
+            btn.setAttribute('data-copied', 'true');
+            btn.textContent = 'Copied';
+            if (live) live.textContent = 'Prompt copied to clipboard.';
+            timer = window.setTimeout(() => {
+              btn.removeAttribute('data-copied');
+              btn.textContent = 'Copy prompt';
+            }, 2000);
+            timers.push(timer);
+          } else {
+            btn.removeAttribute('data-copied');
+            btn.textContent = 'Copy prompt';
+            hint?.classList.remove('hidden');
+            if (live) live.textContent = 'Could not copy automatically. Press and hold to copy.';
+          }
+        },
+        { signal: ac.signal }
+      );
+    });
+
+    // Track current active step on mobile & desktop rail
+    const chapterEls = Array.from(document.querySelectorAll<HTMLElement>('[data-guide-chapter]'));
+    let io: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window && chapterEls.length > 0) {
+      io = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            const num = visible[0].target.getAttribute('data-guide-chapter');
+            if (num) {
+              if (mobileLabel) mobileLabel.textContent = `Step ${num} of 4`;
+              document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]').forEach((lnk) => {
+                const match = lnk.dataset.railLink === num;
+                lnk.classList.toggle('text-white', match);
+                lnk.classList.toggle('font-semibold', match);
+                lnk.classList.toggle('text-[var(--ink-2)]', !match);
+              });
+            }
+          }
+        },
+        { rootMargin: '-20% 0px -60% 0px', threshold: 0 }
+      );
+      chapterEls.forEach((el) => io!.observe(el));
+    }
+
+    cleanupGuide = () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      io?.disconnect();
+      ac.abort();
+    };
+  }
+
+  document.addEventListener('astro:page-load', mountGuide);
+  document.addEventListener('astro:before-swap', () => {
+    if (cleanupGuide) {
+      cleanupGuide();
+      cleanupGuide = null;
+    }
+  });
+</script>

@@ -45,6 +45,9 @@ export default defineConfig({
   build: {
     format: 'file',
   },
+  markdown: {
+    syntaxHighlight: false,
+  },
   vite: {
     plugins: [tailwindcss()],
   },
